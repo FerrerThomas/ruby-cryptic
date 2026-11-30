@@ -16,6 +16,9 @@ class User < ApplicationRecord
   validates :password, length: { minimum: 8 }, allow_nil: true
   validate :keeps_an_active_admin, on: :update
 
+  # Al desactivar a alguien se le cierran las sesiones abiertas.
+  after_update_commit :end_sessions, if: -> { saved_change_to_active?(to: false) }
+
   scope :active, -> { where(active: true) }
   scope :inactive, -> { where(active: false) }
   # Activos primero, después por email.
@@ -34,5 +37,9 @@ class User < ApplicationRecord
       return if User.active.admin.where.not(id: id).exists?
 
       errors.add(:base, "Tiene que quedar al menos un administrador activo.")
+    end
+
+    def end_sessions
+      sessions.destroy_all
     end
 end

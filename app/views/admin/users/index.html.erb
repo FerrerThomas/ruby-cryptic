@@ -28,26 +28,51 @@
             <th scope="col">Rol</th>
             <th scope="col">Estado</th>
             <th scope="col" class="d-none d-md-table-cell">Alta</th>
+            <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
           <% @users.each do |user| %>
-            <tr class="<%= "opacity-50" unless user.active? %>">
-              <td>
+            <%# Los desactivados se ven apagados, salvo los botones. %>
+            <% muted = "opacity-50" unless user.active? %>
+            <tr class="<%= "user-inactive" unless user.active? %>">
+              <td class="<%= muted %>">
                 <span class="fw-semibold"><%= user.email_address %></span>
                 <% if user == Current.user %>
                   <span class="small text-secondary">(vos)</span>
                 <% end %>
               </td>
-              <td><span class="badge badge-role"><%= t("activerecord.attributes.user.roles.#{user.role}") %></span></td>
-              <td>
+              <td class="<%= muted %>"><span class="badge badge-role"><%= t("activerecord.attributes.user.roles.#{user.role}") %></span></td>
+              <td class="<%= muted %>">
                 <% if user.active? %>
                   <span class="text-success small fw-semibold"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Activo</span>
                 <% else %>
                   <span class="text-secondary small fw-semibold"><i class="bi bi-slash-circle" aria-hidden="true"></i> Desactivado</span>
                 <% end %>
               </td>
-              <td class="d-none d-md-table-cell font-monospace small text-secondary"><%= l(user.created_at.to_date) %></td>
+              <td class="<%= class_names("d-none d-md-table-cell font-monospace small text-secondary", muted) %>"><%= l(user.created_at.to_date) %></td>
+              <td>
+                <div class="d-flex justify-content-end gap-2">
+                  <%= link_to edit_admin_user_path(user), class: "btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" do %>
+                    <i class="bi bi-pencil" aria-hidden="true"></i><span>Editar</span>
+                  <% end %>
+
+                  <% if user == Current.user %>
+                    <%# No se puede desactivar a uno mismo (también lo controla el servidor). %>
+                  <% elsif user.active? %>
+                    <%= button_to deactivate_admin_user_path(user), method: :patch,
+                          class: "btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1",
+                          form: { data: { turbo_confirm: "¿Desactivar a #{user.email_address}? No va a poder entrar al backend." } } do %>
+                      <i class="bi bi-slash-circle" aria-hidden="true"></i><span>Desactivar</span>
+                    <% end %>
+                  <% else %>
+                    <%= button_to activate_admin_user_path(user), method: :patch,
+                          class: "btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1" do %>
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Reactivar</span>
+                    <% end %>
+                  <% end %>
+                </div>
+              </td>
             </tr>
           <% end %>
         </tbody>

@@ -80,6 +80,8 @@ Abrir http://localhost:3000.
 
 Un usuario desactivado no puede iniciar sesión, y si ya estaba logueado pierde la sesión en el siguiente pedido.
 
+Los admins gestionan los usuarios en **Usuarios** (`/admin/users`): alta, edición, cambio de rol, nueva contraseña (reemplaza al "olvidé mi contraseña") y desactivar/reactivar. Los usuarios no se borran. Nadie puede desactivarse ni quitarse el rol a sí mismo, y siempre tiene que quedar al menos un admin activo.
+
 ## Decisiones de diseño
 
 - **Código en inglés, interfaz en español.** Los modelos, controladores y servicios usan nombres en inglés (`Cryptic`, `Player`, `Game`, `CrypticSynchronizer`), así Rails pluraliza sin configuración extra. Todo lo que ve el usuario está en español (`config.i18n.default_locale = :es`, con la gema `rails-i18n` para los mensajes de validación).

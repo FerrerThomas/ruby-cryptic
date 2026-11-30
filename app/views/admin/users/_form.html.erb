@@ -15,10 +15,14 @@
 
   <div class="mb-4">
     <%= form.label :role, class: "form-label" %>
+    <% own_user = user.persisted? && user == Current.user %>
     <%= form.select :role, User.roles.keys.map { |role| [ t("activerecord.attributes.user.roles.#{role}"), role ] },
-          {}, class: field_class.(:role, "form-select"), aria: { describedby: "role_help" } %>
+          {}, disabled: own_user, class: field_class.(:role, "form-select"), aria: { describedby: "role_help" } %>
     <%= field_errors.(:role) %>
     <div id="role_help" class="form-text">
+      <% if own_user %>
+        <strong>No podés cambiar tu propio rol:</strong> pedíselo a otro administrador.
+      <% end %>
       <strong>Administrador:</strong> todo el backend, incluidos los usuarios.
       <strong>Editor de puntajes:</strong> solo los puntos por tipo y los multiplicadores.
     </div>
