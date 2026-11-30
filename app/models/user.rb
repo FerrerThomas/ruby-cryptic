@@ -12,6 +12,8 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true,
                             format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :active, inclusion: { in: [ true, false ] }
+  # allow_nil: al editar sin escribir contraseña, no se valida (queda la que estaba).
+  validates :password, length: { minimum: 8 }, allow_nil: true
   validate :keeps_an_active_admin, on: :update
 
   scope :active, -> { where(active: true) }

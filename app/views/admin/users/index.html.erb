@@ -1,15 +1,21 @@
 <% content_for :title, "Usuarios" %>
 
-<div class="pb-3 mb-4 border-bottom">
-  <div class="eyebrow d-flex align-items-center gap-2"><span class="gem-diamond"></span> Backend</div>
-  <h1 class="mb-1">Usuarios</h1>
-  <p class="brand-tagline mb-0">
-    Quiénes pueden entrar al backend y con qué rol.
-    <span class="font-monospace small text-secondary ms-1">
-      <%= pluralize(@users.count(&:active?), "activo", plural: "activos") %> ·
-      <%= pluralize(@users.count { |user| !user.active? }, "desactivado", plural: "desactivados") %>
-    </span>
-  </p>
+<div class="pb-3 mb-4 border-bottom d-flex flex-wrap align-items-end justify-content-between gap-3">
+  <div>
+    <div class="eyebrow d-flex align-items-center gap-2"><span class="gem-diamond"></span> Backend</div>
+    <h1 class="mb-1">Usuarios</h1>
+    <p class="brand-tagline mb-0">
+      Quiénes pueden entrar al backend y con qué rol.
+      <span class="font-monospace small text-secondary ms-1">
+        <%= pluralize(@users.count(&:active?), "activo", plural: "activos") %> ·
+        <%= pluralize(@users.count { |user| !user.active? }, "desactivado", plural: "desactivados") %>
+      </span>
+    </p>
+  </div>
+  <%= link_to new_admin_user_path, class: "btn btn-gem px-3 py-2 d-flex align-items-center gap-2" do %>
+    <i class="bi bi-person-plus" aria-hidden="true"></i>
+    <span>Nuevo usuario</span>
+  <% end %>
 </div>
 
 <div class="card-gem-frame">

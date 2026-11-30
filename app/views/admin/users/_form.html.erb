@@ -1,0 +1,59 @@
+<%# Formulario de usuario del backend (alta y edición). %>
+<% field_class = ->(attribute, base = "form-control") { class_names(base, "is-invalid": user.errors[attribute].any?) } %>
+<% field_errors = ->(attribute) { tag.div(user.errors[attribute].to_sentence, class: "invalid-feedback") if user.errors[attribute].any? } %>
+
+<%= form_with model: [ :admin, user ] do |form| %>
+  <% if user.errors[:base].any? %>
+    <div class="alert alert-danger small" role="alert"><%= user.errors[:base].to_sentence %></div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= form.label :email_address, class: "form-label" %>
+    <%= form.email_field :email_address, required: true, autocomplete: "off", class: field_class.(:email_address) %>
+    <%= field_errors.(:email_address) %>
+  </div>
+
+  <div class="mb-4">
+    <%= form.label :role, class: "form-label" %>
+    <%= form.select :role, User.roles.keys.map { |role| [ t("activerecord.attributes.user.roles.#{role}"), role ] },
+          {}, class: field_class.(:role, "form-select"), aria: { describedby: "role_help" } %>
+    <%= field_errors.(:role) %>
+    <div id="role_help" class="form-text">
+      <strong>Administrador:</strong> todo el backend, incluidos los usuarios.
+      <strong>Editor de puntajes:</strong> solo los puntos por tipo y los multiplicadores.
+    </div>
+  </div>
+
+  <fieldset class="mb-4">
+    <legend class="fs-6 fw-semibold mb-1">Contraseña</legend>
+    <p class="form-text mt-0 mb-2">
+      <% if user.new_record? %>
+        Mínimo 8 caracteres. Pasásela a la persona por un canal seguro.
+      <% else %>
+        Dejala en blanco para no cambiarla. Si la persona se la olvidó, escribí una nueva acá.
+      <% end %>
+    </p>
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <%= form.label :password, class: "form-label small" %>
+        <%= form.password_field :password, required: user.new_record?, autocomplete: "new-password", maxlength: 72,
+              class: field_class.(:password) %>
+        <%= field_errors.(:password) %>
+      </div>
+      <div class="col-sm-6">
+        <%= form.label :password_confirmation, class: "form-label small" %>
+        <%= form.password_field :password_confirmation, required: user.new_record?, autocomplete: "new-password", maxlength: 72,
+              class: field_class.(:password_confirmation) %>
+        <%= field_errors.(:password_confirmation) %>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="d-flex justify-content-end gap-2">
+    <%= link_to "Cancelar", admin_users_path, class: "btn btn-outline-secondary" %>
+    <%= form.button type: "submit", class: "btn btn-gem px-4 d-flex align-items-center gap-2" do %>
+      <i class="bi bi-check2-circle" aria-hidden="true"></i>
+      <span><%= user.new_record? ? "Crear usuario" : "Guardar cambios" %></span>
+    <% end %>
+  </div>
+<% end %>
