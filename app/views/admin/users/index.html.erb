@@ -1,0 +1,51 @@
+<% content_for :title, "Usuarios" %>
+
+<div class="pb-3 mb-4 border-bottom">
+  <div class="eyebrow d-flex align-items-center gap-2"><span class="gem-diamond"></span> Backend</div>
+  <h1 class="mb-1">Usuarios</h1>
+  <p class="brand-tagline mb-0">
+    Quiénes pueden entrar al backend y con qué rol.
+    <span class="font-monospace small text-secondary ms-1">
+      <%= pluralize(@users.count(&:active?), "activo", plural: "activos") %> ·
+      <%= pluralize(@users.count { |user| !user.active? }, "desactivado", plural: "desactivados") %>
+    </span>
+  </p>
+</div>
+
+<div class="card-gem-frame">
+  <section class="card-gem p-3 p-sm-4">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Email</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="d-none d-md-table-cell">Alta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr class="<%= "opacity-50" unless user.active? %>">
+              <td>
+                <span class="fw-semibold"><%= user.email_address %></span>
+                <% if user == Current.user %>
+                  <span class="small text-secondary">(vos)</span>
+                <% end %>
+              </td>
+              <td><span class="badge badge-role"><%= t("activerecord.attributes.user.roles.#{user.role}") %></span></td>
+              <td>
+                <% if user.active? %>
+                  <span class="text-success small fw-semibold"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Activo</span>
+                <% else %>
+                  <span class="text-secondary small fw-semibold"><i class="bi bi-slash-circle" aria-hidden="true"></i> Desactivado</span>
+                <% end %>
+              </td>
+              <td class="d-none d-md-table-cell font-monospace small text-secondary"><%= l(user.created_at.to_date) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

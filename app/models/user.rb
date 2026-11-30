@@ -12,6 +12,25 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true,
                             format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :active, inclusion: { in: [ true, false ] }
+  validate :keeps_an_active_admin, on: :update
 
   scope :active, -> { where(active: true) }
+  scope :inactive, -> { where(active: false) }
+  # Activos primero, después por email.
+  scope :for_listing, -> { order(active: :desc, email_address: :asc) }
+
+  def active_admin?
+    admin? && active?
+  end
+
+  private
+    # Nadie puede dejar al backend sin administradores: no se puede desactivar
+    # ni pasar a editor de puntajes al último admin activo.
+    def keeps_an_active_admin
+      was_active_admin = attribute_in_database(:role) == "admin" && attribute_in_database(:active)
+      return unless was_active_admin && !active_admin?
+      return if User.active.admin.where.not(id: id).exists?
+
+      errors.add(:base, "Tiene que quedar al menos un administrador activo.")
+    end
 end
