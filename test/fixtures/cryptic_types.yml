@@ -27,3 +27,38 @@ finales:
   key: finales
   name: Finales
   points: 100
+
+charada:
+  key: charada
+  name: Charada
+  points: 100
+
+inversion:
+  key: inversion
+  name: Inversión
+  points: 100
+
+supresion:
+  key: supresion
+  name: Supresión
+  points: 100
+
+homofono:
+  key: homofono
+  name: Homófono
+  points: 100
+
+sustitucion:
+  key: sustitucion
+  name: Sustitución
+  points: 100
+
+simbolos:
+  key: simbolos
+  name: Símbolos
+  points: 100
+
+combinada:
+  key: combinada
+  name: Combinada
+  points: 100

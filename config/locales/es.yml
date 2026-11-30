@@ -16,6 +16,9 @@ es:
       cryptic:
         one: Críptico
         other: Crípticos
+      synchronization:
+        one: Sincronización
+        other: Sincronizaciones
     attributes:
       user:
         email_address: Email
@@ -51,6 +54,22 @@ es:
         author: Autor
         origin: Origen
         active: Activo
+      synchronization:
+        user: Admin
+        status: Resultado
+        source_url: Fuente
+        version: Versión
+        created_count: Creados
+        updated_count: Actualizados
+        deactivated_count: Desactivados
+        rejected_count: Rechazados
+        rejections: Rechazos
+        error_message: Error
+        created_at: Fecha
+        statuses:
+          success: Sincronizado
+          unchanged: Sin cambios
+          failed: Falló
       setting:
         cryptics_source_url: URL de la fuente de crípticos
         welcome_text: Texto de bienvenida
