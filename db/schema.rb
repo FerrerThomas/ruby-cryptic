@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
   create_table "cryptic_types", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
@@ -38,6 +38,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "deactivated_by_sync", default: false, null: false
     t.index ["active"], name: "index_cryptics_on_active"
     t.index ["cryptic_type_id"], name: "index_cryptics_on_cryptic_type_id"
     t.index ["difficulty_id"], name: "index_cryptics_on_difficulty_id"
@@ -79,6 +80,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
     t.check_constraint "id = 1", name: "settings_single_row"
   end
 
+  create_table "synchronizations", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "status", null: false
+    t.string "source_url", null: false
+    t.string "version"
+    t.integer "created_count", default: 0, null: false
+    t.integer "updated_count", default: 0, null: false
+    t.integer "deactivated_count", default: 0, null: false
+    t.integer "rejected_count", default: 0, null: false
+    t.json "rejections", default: [], null: false
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["status"], name: "index_synchronizations_on_status"
+    t.index ["user_id"], name: "index_synchronizations_on_user_id"
+    t.check_constraint "created_count >= 0 AND updated_count >= 0 AND deactivated_count >= 0 AND rejected_count >= 0", name: "synchronizations_counts_not_negative"
+    t.check_constraint "json_type(rejections) = 'array'", name: "synchronizations_rejections_is_array"
+    t.check_constraint "status IN ('success', 'unchanged', 'failed')", name: "synchronizations_status_check"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -93,4 +114,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
   add_foreign_key "cryptics", "cryptic_types"
   add_foreign_key "cryptics", "difficulties"
   add_foreign_key "sessions", "users"
+  add_foreign_key "synchronizations", "users"
 end

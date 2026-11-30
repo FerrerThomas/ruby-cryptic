@@ -113,6 +113,12 @@ Un usuario desactivado no puede iniciar sesión, y si ya estaba logueado pierde 
 - **El modelo `Cryptic` verifica cada críptico por sí mismo.** Además de los obligatorios, la enumeración y que los fragmentos aparezcan en el enunciado, `WordplayValidator` (`app/validators/`) chequea el juego de palabras de los tipos que se pueden verificar sin un diccionario: oculta, anagrama, iniciales, finales y doble definición. En iniciales y finales se ignoran las palabras de unión (`y`, `e`, `o`, `u`, `ni`): «Colas de álbum, casa y amor» da MAR, no MAYR.
   - Las listas (`definitions`, `indicators`, `material`) son columnas JSON, y la base exige que sean listas (`json_type(...) = 'array'`).
   - Para comparar palabras está `TextNormalizer.letters` (`lib/`): sin tildes, mayúsculas, espacios ni signos, y la Ñ distinta de la N. Para la respuesta del jugador: `cryptic.correct_answer?(intento)`.
+- **Sincronización con `CrypticSynchronizer`** (`app/services/`): `CrypticSynchronizer.call(user: Current.user)` devuelve un `Synchronization` con el resultado (`success`, `unchanged` o `failed`), los contadores y los rechazos con id y motivo (`sync.summary` lo resume en una línea).
+  - HTTP con `Net::HTTP` (librería estándar), timeout de 10 s. Cualquier error de red, HTTP o JSON se registra como `failed` y no toca la base. La importación corre en una transacción.
+  - Un catálogo vacío se trata como error: si no, desactivaría todos los crípticos.
+  - Un críptico existente que llega inválido se rechaza y conserva su versión anterior.
+  - **Desactivados**: la sincronización solo cambia `active` de los que ella misma desactivó (`deactivated_by_sync`). Si vuelven a la fuente, se reactivan. Los que desactivó un admin a mano siguen desactivados.
+  - En los tests, WebMock simula las respuestas HTTP. Hay una copia de los dos catálogos de la cátedra en `test/fixtures/files/`.
 
 ## Guía de estilos
 
