@@ -59,3 +59,31 @@ end
 
 # URL de la fuente de crípticos y texto de bienvenida (valores por defecto en Setting).
 Setting.current
+
+# --- Catálogo de crípticos (#7) ---
+# Se usa el MISMO sincronizador que el botón «Sincronizar ahora» del backend:
+# trae el catálogo de la URL configurada (Setting), lo valida y lo guarda.
+# Va DESPUÉS de los tipos, las dificultades y la configuración, que necesita.
+#
+# Es idempotente: si se vuelve a correr con la misma versión del catálogo,
+# el sincronizador responde «Sin cambios» y no toca nada.
+# Si no hay conexión no se corta el db:setup: se avisa y se puede reintentar.
+puts "Sincronizando el catálogo de crípticos desde #{Setting.current.cryptics_source_url}..."
+
+synchronization = CrypticSynchronizer.call
+puts "  #{synchronization.summary}"
+synchronization.rejections.each do |rejection|
+  puts "  - Rechazado #{rejection['id']}: #{rejection['reason']}"
+end
+
+if synchronization.failed?
+  warn <<~MESSAGE
+    ¡Atención! No se pudo cargar el catálogo de crípticos, así que todavía no se puede jugar.
+    Revisá la conexión y volvé a correr `bin/rails db:seed`, o entrá como admin y usá «Sincronizar ahora».
+  MESSAGE
+end
+
+puts "Listo: #{Cryptic.active.count} crípticos activos para jugar."
+
+# --- Jugadores y partidas de ejemplo (#7) ---
+# Se agregan cuando estén los modelos de jugador y partida.

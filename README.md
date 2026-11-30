@@ -63,7 +63,8 @@ Abrir http://localhost:3000.
 | Comando | Para qué |
 |---|---|
 | `bin/rails db:migrate` | Aplica migraciones pendientes |
-| `bin/rails db:setup` | Crea la base, carga el esquema y los seeds |
+| `bin/rails db:setup` | Crea la base, carga el esquema y los seeds (incluye sincronizar el catálogo: necesita internet) |
+| `bin/rails db:seed` | Vuelve a correr los seeds sin borrar nada (sirve para reintentar la sincronización) |
 | `bin/rails console` | Probar modelos y consultas |
 | `bin/rails routes` | Ver las rutas |
 | `bin/rails test` | Correr los tests |
@@ -117,6 +118,9 @@ Un usuario desactivado no puede iniciar sesión, y si ya estaba logueado pierde 
   - HTTP con `Net::HTTP` (librería estándar), timeout de 10 s. Cualquier error de red, HTTP o JSON se registra como `failed` y no toca la base. La importación corre en una transacción.
   - Un catálogo vacío se trata como error: si no, desactivaría todos los crípticos.
   - Un críptico existente que llega inválido se rechaza y conserva su versión anterior.
+- **Los seeds sincronizan con el mismo servicio.** `db/seeds.rb` crea los usuarios, los tipos, las dificultades y la configuración, y después llama a `CrypticSynchronizer.call`, igual que el botón del backend. Así `db:setup` deja los 42 crípticos listos para jugar.
+  - Son idempotentes: correrlos de nuevo no duplica nada, y la sincronización informa «Sin cambios».
+  - Si no hay conexión, el `db:setup` no se corta: carga todo lo demás, registra la sincronización fallida y avisa que hay que reintentar con `bin/rails db:seed` o con «Sincronizar ahora».
   - **Desactivados**: la sincronización solo cambia `active` de los que ella misma desactivó (`deactivated_by_sync`). Si vuelven a la fuente, se reactivan. Los que desactivó un admin a mano siguen desactivados.
   - En los tests, WebMock simula las respuestas HTTP. Hay una copia de los dos catálogos de la cátedra en `test/fixtures/files/`.
 
