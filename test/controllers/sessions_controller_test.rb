@@ -44,8 +44,10 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "si desactivan al usuario, su sesión abierta deja de valer" do
-    sign_in_as(@user)
-    @user.update!(active: false)
+    # El editor: al único admin activo de los fixtures no se lo puede desactivar.
+    editor = users(:two)
+    sign_in_as(editor)
+    editor.update!(active: false)
 
     get admin_root_path
 

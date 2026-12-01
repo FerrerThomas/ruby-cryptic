@@ -81,6 +81,8 @@ Abrir http://localhost:3000.
 
 Un usuario desactivado no puede iniciar sesión, y si ya estaba logueado pierde la sesión en el siguiente pedido.
 
+Los admins gestionan los usuarios en **Usuarios** (`/admin/users`): alta, edición, cambio de rol, nueva contraseña (reemplaza al "olvidé mi contraseña") y desactivar/reactivar. Los usuarios no se borran. Nadie puede desactivarse ni quitarse el rol a sí mismo, y siempre tiene que quedar al menos un admin activo.
+
 ## Decisiones de diseño
 
 - **Código en inglés, interfaz en español.** Los modelos, controladores y servicios usan nombres en inglés (`Cryptic`, `Player`, `Game`, `CrypticSynchronizer`), así Rails pluraliza sin configuración extra. Todo lo que ve el usuario está en español (`config.i18n.default_locale = :es`, con la gema `rails-i18n` para los mensajes de validación).
@@ -123,6 +125,9 @@ Un usuario desactivado no puede iniciar sesión, y si ya estaba logueado pierde 
   - Si no hay conexión, el `db:setup` no se corta: carga todo lo demás, registra la sincronización fallida y avisa que hay que reintentar con `bin/rails db:seed` o con «Sincronizar ahora».
   - **Desactivados**: la sincronización solo cambia `active` de los que ella misma desactivó (`deactivated_by_sync`). Si vuelven a la fuente, se reactivan. Los que desactivó un admin a mano siguen desactivados.
   - En los tests, WebMock simula las respuestas HTTP. Hay una copia de los dos catálogos de la cátedra en `test/fixtures/files/`.
+  - **Pantalla de sincronización** (`/admin/synchronizations`, solo admins): botón «Sincronizar ahora», informe de cada sincronización e historial (las últimas 50).
+    - El botón (`POST`) llama al servicio y redirige al informe. Muestra los 4 contadores, los rechazados con id y motivo, o el error si falló.
+    - La sincronización corre dentro del pedido, así que puede tardar hasta 10 s. Mientras tanto, `data-turbo-submits-with` deshabilita el botón para que no se mande dos veces.
 
 ## Guía de estilos
 

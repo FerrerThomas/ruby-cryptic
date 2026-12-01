@@ -6,6 +6,7 @@ class CrypticSynchronizerTest < ActiveSupport::TestCase
   URL = Setting::DEFAULT_CRYPTICS_SOURCE_URL
 
   setup do
+    Game.delete_all # las partidas de los fixtures apuntan a crípticos
     Cryptic.delete_all # base vacía, como en el primer db:seed
   end
 
