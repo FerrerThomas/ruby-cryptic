@@ -1,0 +1,12 @@
+<%# Layout del login del backend (Rails lo elige solo para SessionsController por el nombre).
+    Sin el menú del sitio público: la vista arma su propia página centrada. %>
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <%= render "layouts/head" %>
+  </head>
+
+  <body class="bg-ruby-crystal min-vh-100">
+    <%= yield %>
+  </body>
+</html>

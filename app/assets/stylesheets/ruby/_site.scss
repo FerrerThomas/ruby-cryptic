@@ -1,0 +1,651 @@
+// Sitio público: encabezado, menú, portada y tema oscuro. Se carga DESPUÉS de Bootstrap.
+// El backend y el login no usan nada de este archivo (solo comparten _components).
+
+$site-nav-height: 4rem;     // alto de la barra de abajo en celular
+$site-header-height: 4.25rem;
+
+// --- Colores del sitio como variables CSS ---
+// Así el tema oscuro solo cambia los valores (ver el final del archivo) y cada
+// regla se escribe una sola vez. Los valores salen de la paleta de _variables.
+:root {
+  --site-surface: #fff;
+  --site-surface-sunk: #{$parchment-200};
+  --site-bar: #{rgba($parchment-100, .96)};
+  --site-line: #{$ruby-200};
+  --site-hairline: #{$parchment-300};
+  --site-ink: #{$ink};
+  --site-muted: #{$ink-muted};
+  --site-accent: #{$ruby-700};        // texto rubí (contraste AA sobre pergamino)
+  --site-accent-strong: #{$ruby-600}; // filetes, marcas y foco
+  --site-mark: #{$ruby-50};
+  --site-hatch: #{rgba($ruby-600, .06)};
+}
+
+// Borde de 1px que sigue el chaflán. clip-path recorta los bordes comunes en las
+// esquinas, así que el borde es una capa (::before) y el relleno otra (::after)
+// 1px más adentro. Como el elemento en sí no se recorta, el contorno de foco se ve.
+// El chaflán interno es .59px más chico para que la diagonal también mida 1px.
+@mixin faceted-box($size, $line, $fill) {
+  position: relative;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+  }
+
+  &::before {
+    inset: 0;
+    background: $line;
+    @include chamfer($size);
+  }
+
+  &::after {
+    inset: 1px;
+    background: $fill;
+    @include chamfer(calc(#{$size} - .59px));
+  }
+}
+
+.site-body {
+  color: var(--site-ink);
+
+  // Foco visible y parejo en todo el sitio (teclado).
+  :focus-visible {
+    outline: 2px solid var(--site-accent-strong);
+    outline-offset: 3px;
+  }
+
+  // .btn-gem tiene clip-path, que también recorta el contorno de foco:
+  // al enfocarlo con teclado se saca el chaflán para que el foco se vea.
+  .btn-gem:focus-visible {
+    clip-path: none;
+  }
+}
+
+.site-skip {
+  @include chamfer(5px);
+  position: absolute;
+  z-index: $zindex-fixed + 10;
+  top: .75rem;
+  left: .75rem;
+  padding: .5rem 1rem;
+  color: #fff;
+  font-weight: 600;
+  background: $ruby-700;
+  text-decoration: none;
+
+  &:focus {
+    color: #fff;
+  }
+}
+
+// --- Encabezado ---
+.site-header {
+  background: var(--site-bar);
+  border-bottom: 1px solid var(--site-hairline);
+
+  // Filete rubí arriba de todo, el mismo de las tarjetas talladas.
+  &::before {
+    content: "";
+    display: block;
+    height: 3px;
+    background: linear-gradient(90deg, $ruby-200, $ruby-600, $ruby-200);
+  }
+
+  &__bar {
+    display: flex;
+    align-items: stretch;
+    gap: 1.5rem;
+    min-height: $site-header-height;
+  }
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-right: auto;
+  text-decoration: none;
+
+  .brand-title {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  .brand-tagline {
+    font-size: .9rem;
+    line-height: 1.2;
+  }
+}
+
+// Menú en escritorio: pestañas a todo el alto de la barra; la activa lleva el filete
+// rubí sobre la línea del encabezado y un rombito engarzado en el centro.
+.site-nav {
+  display: flex;
+  align-items: stretch;
+
+  &__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: 0 .85rem;
+    border-bottom: 2px solid transparent;
+    color: var(--site-muted);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .15s ease, border-color .15s ease;
+
+    &:hover {
+      color: var(--site-accent);
+      border-bottom-color: var(--site-line);
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+
+    &.is-active {
+      color: var(--site-accent);
+      font-weight: 700;
+      border-bottom-color: var(--site-accent-strong);
+
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        left: calc(50% - 4px);
+        width: 8px;
+        height: 8px;
+        background: var(--site-accent-strong);
+        transform: rotate(45deg);
+      }
+    }
+  }
+}
+
+// Íconos solo en la barra de celular, donde ayudan a reconocer el botón con el pulgar.
+@include media-breakpoint-up(lg) {
+  .site-nav__link .bi {
+    display: none;
+  }
+}
+
+// Botón de tema: un cuadradito tallado con borde fino.
+.site-theme-toggle {
+  @include faceted-box(6px, var(--site-line), var(--site-surface));
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  color: var(--site-accent);
+  font-size: 1rem;
+  background: none;
+  transition: color .15s ease;
+
+  &:hover::before {
+    background: var(--site-accent-strong);
+  }
+
+  // En claro se ve la luna (pasar a oscuro); en oscuro, el sol.
+  &__when-dark { display: none; }
+
+  [data-bs-theme="dark"] & {
+    .site-theme-toggle__when-light { display: none; }
+    .site-theme-toggle__when-dark { display: inline-block; }
+  }
+}
+
+// Celular y tablet (menos de 992px): el menú es una barra fija abajo,
+// a mano del pulgar, con el ícono arriba y el texto abajo.
+@include media-breakpoint-down(lg) {
+  .site-body {
+    padding-bottom: calc(#{$site-nav-height} + env(safe-area-inset-bottom)); // que la barra no tape el final
+  }
+
+  .site-header__bar {
+    min-height: 3.75rem;
+  }
+
+  .site-nav {
+    position: fixed;
+    z-index: $zindex-fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: calc(#{$site-nav-height} + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom); // iPhone con barra de inicio
+    background: var(--site-bar);
+    border-top: 1px solid var(--site-hairline);
+
+    &__link {
+      flex: 1 1 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: .25rem;
+      padding: .25rem;
+      border-top: 2px solid transparent;
+      border-bottom: 0;
+      font-size: .625rem;
+      letter-spacing: .04em;
+      line-height: 1.15;
+      text-align: center;
+      white-space: normal;
+
+      .bi {
+        font-size: 1.25rem;
+      }
+
+      &:hover {
+        border-bottom-color: transparent;
+      }
+
+      &.is-active {
+        border-top-color: var(--site-accent-strong);
+
+        &::after {
+          top: -5px;
+          bottom: auto;
+        }
+      }
+    }
+  }
+}
+
+.site-main {
+  padding-top: clamp(1.75rem, 4vw, 3.5rem);
+  padding-bottom: clamp(2.5rem, 6vw, 5rem);
+
+  &:focus {
+    outline: none; // recibe el foco del link "Ir al contenido"; no hace falta marcarlo
+  }
+}
+
+// Mensajes flash con el corte de gema y una franja a la izquierda,
+// para que no dependan solo del color (también llevan ícono).
+.site-flash {
+  @include chamfer(7px);
+  border: 0;
+  box-shadow: inset 3px 0 0 currentColor;
+}
+
+// --- Encabezado de página: el título con su enumeración, como un críptico ---
+.page-heading {
+  position: relative;
+  max-width: 48rem;
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--site-hairline);
+
+  // Rombito donde arranca la línea
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    background: var(--site-accent-strong);
+    transform: rotate(45deg);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: clamp(2.1rem, 1.45rem + 2.4vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -.01em;
+  }
+}
+
+// "(2, 5)": la cantidad de letras de cada palabra, como en los crípticos.
+.enumeration {
+  font-family: $font-family-monospace;
+  font-size: .62em;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--site-accent);
+  white-space: nowrap;
+
+  // En los títulos va más chica para no competir con el texto.
+  .page-heading__title & {
+    font-size: .4em;
+    margin-left: .15em;
+  }
+}
+
+// --- Próximamente ---
+// Un hueco "sin terminar": fondo hundido con rayado de plano y borde tallado fino.
+.coming-soon {
+  @include faceted-box(12px, var(--site-line), var(--site-surface-sunk));
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 40rem;
+  padding: 1.5rem 1.75rem;
+
+  &::after {
+    background-image: repeating-linear-gradient(-45deg, var(--site-hatch) 0, var(--site-hatch) 1px, transparent 0, transparent 9px);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    margin-top: .1rem;
+    color: var(--site-accent-strong);
+    font-size: 1.35rem;
+  }
+
+  &__text {
+    margin: 0;
+    color: var(--site-muted);
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+}
+
+// --- Portada ---
+// Escritorio: bienvenida a la izquierda, críptico de muestra a la derecha y
+// el lugar de la dificultad abajo a todo el ancho. Celular: todo en columna.
+.home {
+  display: grid;
+  gap: 2.5rem;
+
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: clamp(3rem, 6vw, 6rem);
+    row-gap: 4rem;
+    align-items: start; // al abrir la solución, la tarjeta crece hacia abajo sin mover la bienvenida
+
+    &__next {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__title {
+    max-width: 13ch;
+    margin-bottom: 1.25rem;
+    font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+
+  // Texto que edita el admin: serif editorial, renglones cortos.
+  &__welcome {
+    max-width: 34rem;
+    color: var(--site-muted);
+    font-family: $font-serif;
+    font-size: 1.2rem;
+    line-height: 1.6;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 2rem;
+  }
+
+  &__next .coming-soon {
+    max-width: none;
+  }
+}
+
+.site-welcome p:last-child {
+  margin-bottom: 0;
+}
+
+// Link de texto secundario (al lado del botón principal)
+.site-link {
+  color: var(--site-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--site-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .3em;
+  transition: text-decoration-color .15s ease;
+
+  &:hover {
+    color: var(--site-accent);
+    text-decoration-color: currentColor;
+  }
+}
+
+// --- Críptico de muestra ---
+// Es inventado para la portada (no está en el catálogo): muestra las partes de
+// un críptico. Al abrir "Ver cómo se resuelve" se marcan las partes en el
+// enunciado y se completan las casillas. Funciona con <details>, sin JavaScript.
+.clue-sample {
+  &__card {
+    padding: 2.25rem 1.75rem 1.75rem;
+
+    @include media-breakpoint-up(sm) {
+      padding: 2.75rem 2.5rem 2.25rem;
+    }
+  }
+
+  &__label {
+    margin-bottom: 1rem;
+  }
+
+  &__clue {
+    margin-bottom: 1.5rem;
+    font-family: $font-serif;
+    font-size: clamp(1.4rem, 1.15rem + 1vw, 1.75rem);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  &__solution summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-top: 1.5rem;
+    color: var(--site-accent);
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    .bi {
+      transition: transform .2s ease;
+    }
+  }
+
+  &__solution[open] summary .bi {
+    transform: rotate(90deg);
+  }
+}
+
+// Partes del críptico. Cada una se marca distinto (no solo por color):
+// definición subrayada, indicador con subrayado punteado y material con
+// las letras escondidas resaltadas.
+.clue-mark {
+  text-decoration-thickness: 2px;
+  text-underline-offset: .22em;
+
+  b {
+    font-weight: inherit;
+  }
+}
+
+.clue-sample:has(details[open]) {
+  .clue-mark--definition {
+    text-decoration-line: underline;
+    text-decoration-color: var(--site-accent-strong);
+  }
+
+  .clue-mark--indicator {
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--site-accent-strong);
+  }
+
+  .clue-mark--material b {
+    color: var(--site-accent);
+    font-weight: 700;
+    background: var(--site-mark);
+    box-shadow: 0 0 0 .08em var(--site-mark);
+  }
+}
+
+// Casillas de la respuesta, talladas como rubíes chicos.
+.clue-tiles {
+  display: flex;
+  gap: .4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    @include faceted-box(6px, $ruby-300, var(--site-surface));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: transparent; // vacías hasta que se abre la solución
+    font-family: $font-display;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+}
+
+.clue-sample:has(details[open]) .clue-tiles li {
+  color: #fff;
+  animation: tile-in .35s ease-out backwards;
+
+  &::after {
+    background: linear-gradient(135deg, $ruby-600, $ruby-700, $ruby-900);
+  }
+
+  // Se completan de a una, como quien escribe la respuesta.
+  @for $i from 2 through 4 {
+    &:nth-child(#{$i}) { animation-delay: ($i - 1) * 70ms; }
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clue-sample:has(details[open]) .clue-tiles li {
+    animation: none;
+  }
+
+  .clue-sample__solution summary .bi {
+    transition: none;
+  }
+}
+
+// Explicación de la solución: tres renglones con el nombre de cada parte.
+.clue-legend {
+  display: grid;
+  gap: .6rem;
+  margin: 1.25rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--site-hairline);
+  font-size: .9375rem;
+
+  > div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: .75rem;
+  }
+
+  dt {
+    color: var(--site-accent);
+    font-family: $font-family-monospace;
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    line-height: 1.9;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--site-muted);
+  }
+
+  b {
+    color: var(--site-ink);
+  }
+}
+
+// --- Tema oscuro ---
+// Bootstrap ya cambia sus propios colores con data-bs-theme="dark" (ver $*-dark en
+// _variables). Acá se cambian las variables del sitio y los componentes del
+// estilo rubí que tienen colores fijos.
+[data-bs-theme="dark"] {
+  --site-surface: #{$night-800};
+  --site-surface-sunk: #{$night-850};
+  --site-bar: #{rgba($night-800, .97)};
+  --site-line: #{$night-line};
+  --site-hairline: #{$night-700};
+  --site-ink: #{$night-text};
+  --site-muted: #{$night-muted};
+  --site-accent: #{$ruby-300};
+  --site-accent-strong: #{$ruby-500};
+  --site-mark: #{$night-mark};
+  --site-hatch: #{rgba($ruby-300, .05)};
+
+  .bg-ruby-crystal {
+    background-color: $night-900;
+    background-image:
+      repeating-linear-gradient(45deg, rgba($ruby-300, .035) 0, rgba($ruby-300, .035) 1px, transparent 0, transparent 48px),
+      repeating-linear-gradient(-45deg, rgba($ruby-300, .035) 0, rgba($ruby-300, .035) 1px, transparent 0, transparent 48px);
+  }
+
+  .brand-title { color: $night-text; }
+  .brand-tagline { color: $night-muted; }
+  .eyebrow { color: $ruby-300; }
+
+  .card-gem { background: $night-800; }
+
+  .card-gem-frame {
+    filter: drop-shadow(0 0 .5px rgba($ruby-500, .7)) drop-shadow(0 10px 22px rgba(#000, .4));
+  }
+
+  // Las casillas vacías con el borde rubí claro encandilan sobre la noche.
+  .clue-tiles li::before {
+    background: $night-line;
+  }
+
+  // $input-bg es blanco fijo en el tema claro.
+  .form-control,
+  .form-select {
+    background-color: $night-800;
+  }
+
+  // El rubí de los botones con borde casi no se lee sobre el fondo oscuro.
+  .btn-outline-primary {
+    --bs-btn-color: #{$ruby-300};
+    --bs-btn-border-color: #{$ruby-500};
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #{$ruby-600};
+    --bs-btn-hover-border-color: #{$ruby-600};
+  }
+}

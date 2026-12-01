@@ -1,4 +1,12 @@
 Rails.application.routes.draw do
+  # Sitio público: sin login, el jugador se identifica con una cookie firmada.
+  # Las URLs que ve el jugador van en español (path:); los controladores y los
+  # helpers siguen en inglés como el resto del código (streak_path → /racha).
+  root "home#show"
+  resource :streak, only: :show, path: "racha"                 # Mi racha
+  resource :leaderboard, only: :show, path: "tabla"            # Tabla de posiciones
+  resource :instructions, only: :show, path: "como-se-juega"   # Cómo se juega
+
   resource :session
 
   # Backend de administración (requiere login)
@@ -42,7 +50,4 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end
