@@ -1,0 +1,71 @@
+<% content_for :title, "Críptico #{@cryptic.source_id}" %>
+
+<div class="pb-3 mb-4 border-bottom d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <div class="eyebrow d-flex align-items-center gap-2">
+      <span class="gem-diamond"></span>
+      <%= link_to "Crípticos", admin_cryptics_path, class: "text-reset" %> / <span class="font-monospace"><%= @cryptic.source_id %></span>
+    </div>
+    <h1 class="mb-2 h2"><%= @cryptic.to_s %></h1>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <%= render "status", cryptic: @cryptic %>
+      <span class="badge badge-role"><%= @cryptic.cryptic_type.name %></span>
+      <span class="badge badge-role"><%= @cryptic.difficulty.name %></span>
+    </div>
+  </div>
+  <%= render "activation_button", cryptic: @cryptic %>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-gem-frame h-100">
+      <section class="card-gem h-100 p-4">
+        <h2 class="h5 mb-3">Solución</h2>
+        <dl class="row mb-0">
+          <dt class="col-sm-4"><%= Cryptic.human_attribute_name(:answer) %></dt>
+          <dd class="col-sm-8 font-monospace fw-bold"><%= @cryptic.answer %></dd>
+
+          <% Cryptic::LIST_ATTRIBUTES.each do |attribute| %>
+            <dt class="col-sm-4"><%= Cryptic.human_attribute_name(attribute) %></dt>
+            <dd class="col-sm-8"><%= @cryptic.public_send(attribute).map { |fragment| "«#{fragment}»" }.to_sentence.presence || "—" %></dd>
+          <% end %>
+
+          <dt class="col-sm-4"><%= Cryptic.human_attribute_name(:help_text) %></dt>
+          <dd class="col-sm-8"><%= @cryptic.help_text.presence || "—" %></dd>
+
+          <dt class="col-sm-4"><%= Cryptic.human_attribute_name(:explanation) %></dt>
+          <dd class="col-sm-8 mb-0"><%= @cryptic.explanation.presence || "—" %></dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <div class="col-lg-5 d-flex flex-column gap-4">
+    <div class="card-gem-frame">
+      <section class="card-gem p-4">
+        <h2 class="h5 mb-3">Procedencia</h2>
+        <dl class="row mb-0 small">
+          <dt class="col-5"><%= Cryptic.human_attribute_name(:source_id) %></dt>
+          <dd class="col-7 font-monospace"><%= @cryptic.source_id %></dd>
+          <dt class="col-5"><%= Cryptic.human_attribute_name(:origin) %></dt>
+          <dd class="col-7"><%= @cryptic.origin %></dd>
+          <dt class="col-5"><%= Cryptic.human_attribute_name(:author) %></dt>
+          <dd class="col-7"><%= @cryptic.author.presence || "—" %></dd>
+          <dt class="col-5">Última actualización</dt>
+          <dd class="col-7 mb-0"><%= l(@cryptic.updated_at, format: :short) %></dd>
+        </dl>
+      </section>
+    </div>
+
+    <div class="card-gem-frame">
+      <section class="card-gem p-4">
+        <h2 class="h5 mb-2">Estadísticas</h2>
+        <%# TODO (#21): veces jugado, % resuelto y tiempo promedio, cuando exista el modelo de partida. %>
+        <p class="small text-secondary mb-0">
+          Veces jugado, porcentaje resuelto y tiempo promedio: se calculan a partir de las partidas,
+          que todavía no están en el sistema.
+        </p>
+      </section>
+    </div>
+  </div>
+</div>

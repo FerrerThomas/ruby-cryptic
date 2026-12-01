@@ -119,6 +119,9 @@ Un usuario desactivado no puede iniciar sesión, y si ya estaba logueado pierde 
   - Un críptico existente que llega inválido se rechaza y conserva su versión anterior.
   - **Desactivados**: la sincronización solo cambia `active` de los que ella misma desactivó (`deactivated_by_sync`). Si vuelven a la fuente, se reactivan. Los que desactivó un admin a mano siguen desactivados.
   - En los tests, WebMock simula las respuestas HTTP. Hay una copia de los dos catálogos de la cátedra en `test/fixtures/files/`.
+- **Crípticos en el backend** (`/admin/cryptics`, solo admins): listado con filtros por dificultad, tipo, estado y origen, y detalle de cada críptico. No se crean ni se editan a mano: vienen de la fuente.
+  - Los filtros viajan en la URL (`?status=inactive&difficulty_id=2`) y los aplica `Cryptic.filter_by`, que ignora los vacíos y los valores desconocidos.
+  - Activar y desactivar es un recurso anidado, `resource :activation` (`POST` activa y `DELETE` desactiva), en vez de una acción `toggle`. `cryptic.activate!` y `cryptic.deactivate!` borran la marca `deactivated_by_sync`: desde ese momento es una decisión del admin.
 
 ## Guía de estilos
 

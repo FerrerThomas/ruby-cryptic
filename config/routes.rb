@@ -10,6 +10,13 @@ Rails.application.routes.draw do
 
     # URL de la fuente de crípticos y texto de bienvenida (solo admin)
     resource :settings, only: %i[ edit update ]
+
+    # Listado y detalle de crípticos (solo admin). Activar = POST, desactivar = DELETE:
+    #   POST   /admin/cryptics/:cryptic_id/activation
+    #   DELETE /admin/cryptics/:cryptic_id/activation
+    resources :cryptics, only: %i[ index show ] do
+      resource :activation, only: %i[ create destroy ], module: :cryptics
+    end
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

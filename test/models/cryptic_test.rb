@@ -206,6 +206,49 @@ class CrypticTest < ActiveSupport::TestCase
     assert_equal %w[cr-102 cr-103 cr-104 cr-105 cr-107], invalid.map { |data| data["id"] }.sort
   end
 
+  # --- Filtros del listado del backend (#21) ---
+
+  test "filter_by sin filtros devuelve todos" do
+    assert_equal Cryptic.count, Cryptic.filter_by({}).count
+    assert_equal Cryptic.count, Cryptic.filter_by(difficulty_id: "", status: "").count
+  end
+
+  test "filter_by combina los filtros" do
+    assert_equal [ cryptics(:mate) ], Cryptic.filter_by(status: "active").to_a
+    assert_equal [ cryptics(:camisa) ], Cryptic.filter_by(status: "inactive").to_a
+    assert_equal [ cryptics(:camisa) ], Cryptic.filter_by(difficulty_id: difficulties(:medio).id).to_a
+    assert_equal [ cryptics(:mate) ], Cryptic.filter_by(cryptic_type_id: cryptic_types(:oculta).id, status: "active").to_a
+    assert_empty Cryptic.filter_by(cryptic_type_id: cryptic_types(:oculta).id, status: "inactive")
+  end
+
+  test "filter_by ignora un estado desconocido en vez de llamar cualquier método" do
+    assert_equal Cryptic.count, Cryptic.filter_by(status: "destroy_all").count
+    assert_equal 2, Cryptic.count
+  end
+
+  test "origins lista cada fuente una sola vez" do
+    assert_equal [ "Cátedra de Ruby on Rails" ], Cryptic.origins
+  end
+
+  # --- Activar / desactivar a mano (#21) ---
+
+  test "desactivar a mano no deja la marca de la sincronización" do
+    cryptics(:mate).deactivate!
+
+    assert_not cryptics(:mate).active?
+    assert_not cryptics(:mate).deactivated_by_sync?
+  end
+
+  test "activar a mano saca la marca de la sincronización" do
+    camisa = cryptics(:camisa)
+    camisa.update_column(:deactivated_by_sync, true)
+
+    camisa.activate!
+
+    assert camisa.active?
+    assert_not camisa.deactivated_by_sync?
+  end
+
   private
     # Arma un Cryptic a partir de un elemento del JSON de la API, creando los tipos
     # que no están en los fixtures. Un tipo o dificultad desconocidos quedan en nil.
