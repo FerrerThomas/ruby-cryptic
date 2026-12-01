@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_213832) do
   create_table "cryptic_types", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
@@ -61,6 +61,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
     t.index ["position"], name: "index_difficulties_on_position", unique: true
     t.check_constraint "multiplier > 0 AND multiplier <= 5", name: "difficulties_multiplier_range"
     t.check_constraint "reference_seconds > 0", name: "difficulties_reference_seconds_positive"
+  end
+
+  create_table "players", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "normalized_name", null: false
+    t.string "token", null: false
+    t.boolean "blocked", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["normalized_name"], name: "index_players_on_normalized_name", unique: true
+    t.index ["token"], name: "index_players_on_token", unique: true
+    t.check_constraint "length(name) BETWEEN 3 AND 20", name: "players_name_length"
+    t.check_constraint "name = trim(name)", name: "players_name_trimmed"
   end
 
   create_table "sessions", force: :cascade do |t|

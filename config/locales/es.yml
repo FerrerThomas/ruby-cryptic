@@ -19,6 +19,9 @@ es:
       synchronization:
         one: Sincronización
         other: Sincronizaciones
+      player:
+        one: Jugador
+        other: Jugadores
     attributes:
       user:
         email_address: Email
@@ -73,3 +76,8 @@ es:
       setting:
         cryptics_source_url: URL de la fuente de crípticos
         welcome_text: Texto de bienvenida
+      player:
+        name: Nombre
+        normalized_name: Nombre normalizado
+        token: Token
+        blocked: Bloqueado
