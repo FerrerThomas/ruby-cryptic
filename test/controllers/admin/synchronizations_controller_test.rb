@@ -6,6 +6,7 @@ class Admin::SynchronizationsControllerTest < ActionDispatch::IntegrationTest
     @admin = users(:one)
     @editor = users(:two)
     @url = Setting.current.cryptics_source_url
+    Game.delete_all # las partidas de los fixtures apuntan a crípticos
     Cryptic.delete_all
   end
 
