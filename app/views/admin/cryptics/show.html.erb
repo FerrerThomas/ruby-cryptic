@@ -11,9 +11,28 @@
       <%= render "status", cryptic: @cryptic %>
       <span class="badge badge-role"><%= @cryptic.cryptic_type.name %></span>
       <span class="badge badge-role"><%= @cryptic.difficulty.name %></span>
+      <% if @cryptic.daily_eligible? %>
+        <span class="badge text-bg-warning" id="daily-eligibility"><i class="bi bi-sun" aria-hidden="true"></i> Puede ser críptico del día</span>
+      <% else %>
+        <span class="badge text-bg-light border" id="daily-eligibility">No sale como críptico del día</span>
+      <% end %>
     </div>
   </div>
-  <%= render "activation_button", cryptic: @cryptic %>
+  <div class="d-flex flex-wrap gap-2">
+    <%# Críptico del día (#28): POST = permitir, DELETE = sacar. %>
+    <% if @cryptic.daily_eligible? %>
+      <%= button_to admin_cryptic_daily_eligibility_path(@cryptic), method: :delete,
+            class: "btn btn-sm btn-outline-secondary text-nowrap" do %>
+        <i class="bi bi-sun" aria-hidden="true"></i> Sacar del críptico del día
+      <% end %>
+    <% else %>
+      <%= button_to admin_cryptic_daily_eligibility_path(@cryptic), method: :post,
+            class: "btn btn-sm btn-outline-warning text-nowrap" do %>
+        <i class="bi bi-sun" aria-hidden="true"></i> Permitir como críptico del día
+      <% end %>
+    <% end %>
+    <%= render "activation_button", cryptic: @cryptic %>
+  </div>
 </div>
 
 <div class="row g-4">

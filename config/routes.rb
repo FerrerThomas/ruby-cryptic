@@ -38,6 +38,8 @@ Rails.application.routes.draw do
     #   DELETE /admin/cryptics/:cryptic_id/activation
     resources :cryptics, only: %i[ index show ] do
       resource :activation, only: %i[ create destroy ], module: :cryptics
+      # Puede salir como críptico del día (#28): POST = sí, DELETE = no.
+      resource :daily_eligibility, only: %i[ create destroy ], module: :cryptics
     end
   end
 
