@@ -59,11 +59,28 @@
 
     <div class="card-gem-frame">
       <section class="card-gem p-4">
-        <h2 class="h5 mb-2">Estadísticas</h2>
-        <%# TODO (#21): veces jugado, % resuelto y tiempo promedio, cuando exista el modelo de partida. %>
-        <p class="small text-secondary mb-0">
-          Veces jugado, porcentaje resuelto y tiempo promedio: se calculan a partir de las partidas,
-          que todavía no están en el sistema.
+        <h2 class="h5 mb-3">Estadísticas</h2>
+        <div class="row g-2 text-center">
+          <div class="col-4">
+            <div class="fs-3 font-monospace" id="stat-played"><%= @stats.played_count %></div>
+            <div class="small text-secondary">Veces jugado</div>
+          </div>
+          <div class="col-4">
+            <div class="fs-3 font-monospace" id="stat-solved"><%= format_percentage(@stats.solved_percentage) %></div>
+            <div class="small text-secondary">Resuelto</div>
+          </div>
+          <div class="col-4">
+            <div class="fs-3 font-monospace" id="stat-time"><%= format_duration(@stats.average_seconds) %></div>
+            <div class="small text-secondary">Tiempo promedio</div>
+          </div>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">
+          <% if @stats.played? %>
+            <%= @stats.solved_count %> resueltas y <%= @stats.finished_count - @stats.solved_count %> rendidas.
+            El porcentaje es sobre las terminadas; el tiempo, de las resueltas.
+          <% else %>
+            Todavía nadie lo jugó.
+          <% end %>
         </p>
       </section>
     </div>

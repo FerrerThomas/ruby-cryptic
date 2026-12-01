@@ -64,6 +64,9 @@
             <th scope="col">Dificultad</th>
             <th scope="col">Origen</th>
             <th scope="col">Estado</th>
+            <th scope="col" class="text-end" title="Partidas en las que apretaron Jugar">Jugado</th>
+            <th scope="col" class="text-end" title="Resueltas sobre terminadas (resueltas + rendidas)">% resuelto</th>
+            <th scope="col" class="text-end text-nowrap" title="De los que lo resolvieron">Tiempo prom.</th>
             <th scope="col" class="pe-3"><span class="visually-hidden">Acciones</span></th>
           </tr>
         </thead>
@@ -77,6 +80,10 @@
               <td class="text-nowrap"><%= cryptic.difficulty.name %></td>
               <td class="small"><%= cryptic.origin %></td>
               <td><%= render "status", cryptic: cryptic %></td>
+              <% stats = @stats[cryptic.id] %>
+              <td class="text-end font-monospace"><%= stats.played_count %></td>
+              <td class="text-end font-monospace"><%= format_percentage(stats.solved_percentage) %></td>
+              <td class="text-end font-monospace text-nowrap"><%= format_duration(stats.average_seconds) %></td>
               <td class="pe-3 text-end"><%= render "activation_button", cryptic: cryptic %></td>
             </tr>
           <% end %>

@@ -9,6 +9,9 @@ class Admin::CrypticsController < Admin::BaseController
     @cryptics = Cryptic.filter_by(@filters)
                        .includes(:cryptic_type, :difficulty)
                        .order(:source_id)
+                       .to_a
+    # Estadísticas de todos los crípticos de la tabla en UNA consulta (no una por fila).
+    @stats = CrypticStats.for(@cryptics.map(&:id))
 
     @cryptic_types = CrypticType.ordered
     @difficulties = Difficulty.ordered
@@ -17,6 +20,7 @@ class Admin::CrypticsController < Admin::BaseController
 
   def show
     @cryptic = Cryptic.find(params[:id])
+    @stats = CrypticStats.for([ @cryptic.id ])[@cryptic.id]
   end
 
   private

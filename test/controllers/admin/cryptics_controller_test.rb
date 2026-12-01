@@ -96,4 +96,43 @@ class Admin::CrypticsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", /Mi metido en el hogar da una prenda/
     assert_select "dd", "CAMISA"
   end
+
+  # --- Estadísticas (fixtures: MATE resuelto por Ñandú en 40 s; CAMISA, Ñandú se rindió) ---
+
+  test "el listado muestra las estadísticas de cada críptico" do
+    sign_in_as(@admin)
+
+    get admin_cryptics_path
+
+    assert_select "tr##{dom_id(cryptics(:mate))}" do
+      assert_select "td", "1"     # jugado
+      assert_select "td", "100 %" # resuelto
+      assert_select "td", "40 s"  # tiempo promedio
+    end
+    assert_select "tr##{dom_id(cryptics(:camisa))}" do
+      assert_select "td", "0 %"
+      assert_select "td", "—"
+    end
+  end
+
+  test "el detalle muestra las estadísticas" do
+    sign_in_as(@admin)
+
+    get admin_cryptic_path(cryptics(:mate))
+
+    assert_select "#stat-played", "1"
+    assert_select "#stat-solved", "100 %"
+    assert_select "#stat-time", "40 s"
+  end
+
+  test "un críptico que nadie jugó lo dice" do
+    Game.delete_all
+    sign_in_as(@admin)
+
+    get admin_cryptic_path(cryptics(:mate))
+
+    assert_select "#stat-played", "0"
+    assert_select "#stat-solved", "—"
+    assert_select "p", /Todavía nadie lo jugó/
+  end
 end
