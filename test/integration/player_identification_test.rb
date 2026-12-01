@@ -37,18 +37,44 @@ class PlayerIdentificationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "la cookie guarda el token firmado, no el token a la vista, y es httponly" do
+  test "la cookie es httponly, same_site lax y permanente" do
     with_test_routes do
       post "/test_player/#{players(:pedrito).id}"
 
       set_cookie = response.headers["Set-Cookie"]
       assert_match(/player_token=/, set_cookie)
-      assert_no_match(/player_token=#{players(:pedrito).token};/, set_cookie)
       assert_match(/httponly/i, set_cookie)
+      assert_match(/samesite=lax/i, set_cookie)
+      assert_match(/expires=/i, set_cookie)
     end
   end
 
-  test "una cookie editada a mano se descarta" do
+  # Firmada no es lo mismo que cifrada: el contenido se puede leer (está en Base64),
+  # pero si se cambia, la firma deja de coincidir y Rails descarta la cookie.
+  test "la cookie firmada se puede leer pero no modificar" do
+    with_test_routes do
+      post "/test_player/#{players(:pedrito).id}"
+      data, signature = CGI.unescape(cookies[:player_token]).split("--")
+      payload = JSON.parse(Base64.strict_decode64(data))
+
+      # Se puede leer: adentro está el token de Pedrito, sin cifrar.
+      assert_equal players(:pedrito).token, JSON.parse(Base64.strict_decode64(payload["_rails"]["message"]))
+
+      # Control: armada de nuevo sin cambios, sigue valiendo (el test no pasa por armarla mal).
+      cookies[:player_token] = "#{Base64.strict_encode64(payload.to_json)}--#{signature}"
+      get "/test_player"
+      assert_equal "Pedrito", response.body
+
+      # Se cambia por el token de Ñandú, dejando la firma original.
+      payload["_rails"]["message"] = Base64.strict_encode64(players(:nandu).token.to_json)
+      cookies[:player_token] = "#{Base64.strict_encode64(payload.to_json)}--#{signature}"
+      get "/test_player"
+
+      assert_equal "", response.body
+    end
+  end
+
+  test "una cookie sin firma se descarta" do
     with_test_routes do
       # El token correcto, pero sin firma: Rails no lo acepta.
       cookies[:player_token] = players(:pedrito).token
