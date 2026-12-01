@@ -11,6 +11,20 @@ Rails.application.routes.draw do
     # URL de la fuente de crípticos y texto de bienvenida (solo admin)
     resource :settings, only: %i[ edit update ]
 
+    # Usuarios del backend (solo admin). No se borran: se desactivan.
+    resources :users, only: %i[ index new create edit update ] do
+      member do
+        patch :deactivate
+        patch :activate
+      end
+    end
+
+    # Sincronización del catálogo (solo admin):
+    #   GET  /admin/synchronizations      historial + botón «Sincronizar ahora»
+    #   POST /admin/synchronizations      sincroniza (llama a CrypticSynchronizer)
+    #   GET  /admin/synchronizations/:id  informe de una sincronización
+    resources :synchronizations, only: %i[ index show create ]
+
     # Listado y detalle de crípticos (solo admin). Activar = POST, desactivar = DELETE:
     #   POST   /admin/cryptics/:cryptic_id/activation
     #   DELETE /admin/cryptics/:cryptic_id/activation

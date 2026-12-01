@@ -27,5 +27,10 @@ module Cripticolandia
     # La interfaz es en español; el código, en inglés.
     config.i18n.available_locales = [ :es ]
     config.i18n.default_locale = :es
+
+    # Rails envuelve los campos con error en <div class="field_with_errors">, y eso
+    # rompe el selector de Bootstrap que muestra el mensaje (.is-invalid ~ .invalid-feedback).
+    # Los errores los marcamos nosotros con .is-invalid, así que no hace falta el envoltorio.
+    config.action_view.field_error_proc = ->(html_tag, _instance) { html_tag }
   end
 end

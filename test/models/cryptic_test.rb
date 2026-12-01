@@ -190,6 +190,7 @@ class CrypticTest < ActiveSupport::TestCase
   # --- Contra los catálogos reales de la cátedra ---
 
   test "todos los crípticos del catálogo de la cátedra son válidos" do
+    Game.delete_all # las partidas de los fixtures apuntan a crípticos
     Cryptic.delete_all # los fixtures usan ids del catálogo (cr-001, cr-013)
     catalog = JSON.parse(file_fixture("cryptics.json").read)
 

@@ -1,0 +1,19 @@
+# Los fixtures se insertan directo en la base, sin pasar por el modelo:
+# hay que escribir a mano el token y el nombre normalizado.
+pedrito:
+  name: Pedrito
+  normalized_name: pedrito
+  token: token-de-pedrito
+  blocked: false
+
+nandu:
+  name: Ñandú
+  normalized_name: ñandú
+  token: token-de-nandu
+  blocked: false
+
+ofensivo:
+  name: NombreFeo
+  normalized_name: nombrefeo
+  token: token-de-ofensivo
+  blocked: true

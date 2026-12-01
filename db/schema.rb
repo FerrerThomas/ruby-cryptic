@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
   create_table "cryptic_types", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
@@ -63,6 +63,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
     t.check_constraint "reference_seconds > 0", name: "difficulties_reference_seconds_positive"
   end
 
+  create_table "games", force: :cascade do |t|
+    t.integer "player_id", null: false
+    t.integer "cryptic_id", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "started_at"
+    t.datetime "solved_at"
+    t.integer "attempts_count", default: 0, null: false
+    t.integer "hints_used", default: 0, null: false
+    t.integer "points"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cryptic_id"], name: "index_games_on_cryptic_id"
+    t.index ["player_id", "cryptic_id"], name: "index_games_on_player_id_and_cryptic_id", unique: true
+    t.index ["player_id"], name: "index_games_on_player_id"
+    t.index ["status", "solved_at"], name: "index_games_on_status_and_solved_at"
+    t.check_constraint "(status = 'pending') = (started_at IS NULL)", name: "games_started_at_matches_status"
+    t.check_constraint "(status = 'solved') = (solved_at IS NOT NULL)", name: "games_solved_at_matches_status"
+    t.check_constraint "(status IN ('pending', 'in_progress') AND points IS NULL) OR (status = 'solved' AND points >= 10) OR (status = 'surrendered' AND points = 0)", name: "games_points_match_status"
+    t.check_constraint "attempts_count BETWEEN 0 AND 5", name: "games_attempts_range"
+    t.check_constraint "hints_used BETWEEN 0 AND 4", name: "games_hints_range"
+    t.check_constraint "solved_at IS NULL OR solved_at >= started_at", name: "games_solved_after_started"
+    t.check_constraint "status IN ('pending', 'in_progress', 'solved', 'surrendered')", name: "games_status_check"
+  end
+
+  create_table "players", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "normalized_name", null: false
+    t.string "token", null: false
+    t.boolean "blocked", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["normalized_name"], name: "index_players_on_normalized_name", unique: true
+    t.index ["token"], name: "index_players_on_token", unique: true
+    t.check_constraint "length(name) BETWEEN 3 AND 20", name: "players_name_length"
+    t.check_constraint "name = trim(name)", name: "players_name_trimmed"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -113,6 +150,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
 
   add_foreign_key "cryptics", "cryptic_types"
   add_foreign_key "cryptics", "difficulties"
+  add_foreign_key "games", "cryptics"
+  add_foreign_key "games", "players"
   add_foreign_key "sessions", "users"
   add_foreign_key "synchronizations", "users"
 end

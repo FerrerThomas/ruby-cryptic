@@ -63,7 +63,8 @@ Abrir http://localhost:3000.
 | Comando | Para qué |
 |---|---|
 | `bin/rails db:migrate` | Aplica migraciones pendientes |
-| `bin/rails db:setup` | Crea la base, carga el esquema y los seeds |
+| `bin/rails db:setup` | Crea la base, carga el esquema y los seeds (incluye sincronizar el catálogo: necesita internet) |
+| `bin/rails db:seed` | Vuelve a correr los seeds sin borrar nada (sirve para reintentar la sincronización) |
 | `bin/rails console` | Probar modelos y consultas |
 | `bin/rails routes` | Ver las rutas |
 | `bin/rails test` | Correr los tests |
@@ -79,6 +80,8 @@ Abrir http://localhost:3000.
 | Editor de puntajes | `editor@rubipticos.test` | `editor1234` | Solo editar puntos y multiplicadores |
 
 Un usuario desactivado no puede iniciar sesión, y si ya estaba logueado pierde la sesión en el siguiente pedido.
+
+Los admins gestionan los usuarios en **Usuarios** (`/admin/users`): alta, edición, cambio de rol, nueva contraseña (reemplaza al "olvidé mi contraseña") y desactivar/reactivar. Los usuarios no se borran. Nadie puede desactivarse ni quitarse el rol a sí mismo, y siempre tiene que quedar al menos un admin activo.
 
 ## Decisiones de diseño
 
@@ -119,6 +122,17 @@ Un usuario desactivado no puede iniciar sesión, y si ya estaba logueado pierde 
   - Un críptico existente que llega inválido se rechaza y conserva su versión anterior.
   - **Desactivados**: la sincronización solo cambia `active` de los que ella misma desactivó (`deactivated_by_sync`). Si vuelven a la fuente, se reactivan. Los que desactivó un admin a mano siguen desactivados.
   - En los tests, WebMock simula las respuestas HTTP. Hay una copia de los dos catálogos de la cátedra en `test/fixtures/files/`.
+  - **Pantalla de sincronización** (`/admin/synchronizations`, solo admins): botón «Sincronizar ahora», informe de cada sincronización e historial (las últimas 50).
+    - El botón (`POST`) llama al servicio y redirige al informe. Muestra los 4 contadores, los rechazados con id y motivo, o el error si falló.
+    - La sincronización corre dentro del pedido, así que puede tardar hasta 10 s. Mientras tanto, `data-turbo-submits-with` deshabilita el botón para que no se mande dos veces.
+- **Los seeds sincronizan con el mismo servicio.** `db/seeds.rb` crea los usuarios, los tipos, las dificultades y la configuración, y después llama a `CrypticSynchronizer.call`, igual que el botón del backend. Así `db:setup` deja los 42 crípticos listos para jugar.
+  - Son idempotentes: correrlos de nuevo no duplica nada, y la sincronización informa «Sin cambios».
+  - Si no hay conexión, el `db:setup` no se corta: carga todo lo demás, registra la sincronización fallida y avisa que hay que reintentar con `bin/rails db:seed` o con «Sincronizar ahora».
+  - **Datos de ejemplo para evaluar:** 6 jugadores con 27 partidas de los últimos 10 días.
+    - Hay partidas resueltas, rendidas, una en curso y una sin empezar.
+    - `Ana_Cripto` tiene una racha larga y `Troll99` está bloqueado, para probar que no sale en el ranking.
+    - Los puntos los calcula `ScoreCalculator`.
+    - Los «azares» usan `Random.new` con semilla fija, así que `db:setup` genera siempre los mismos datos.
 - **Crípticos en el backend** (`/admin/cryptics`, solo admins): listado con filtros por dificultad, tipo, estado y origen, y detalle de cada críptico. No se crean ni se editan a mano: vienen de la fuente.
   - Los filtros viajan en la URL (`?status=inactive&difficulty_id=2`) y los aplica `Cryptic.filter_by`, que ignora los vacíos y los valores desconocidos.
   - Activar y desactivar es un recurso anidado, `resource :activation` (`POST` activa y `DELETE` desactiva), en vez de una acción `toggle`. `cryptic.activate!` y `cryptic.deactivate!` borran la marca `deactivated_by_sync`: desde ese momento es una decisión del admin.
