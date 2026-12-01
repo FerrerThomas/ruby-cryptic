@@ -3,7 +3,11 @@ require "test_helper"
 # Corre db/seeds.rb tal cual lo corre `bin/rails db:setup`, con la API simulada por WebMock.
 class SeedsTest < ActiveSupport::TestCase
   setup do
-    Cryptic.delete_all # base sin crípticos, como recién creada
+    # Base sin jugadores, partidas ni crípticos, como recién creada.
+    # Primero las partidas: apuntan a jugadores y crípticos (foreign keys).
+    Game.delete_all
+    Player.delete_all
+    Cryptic.delete_all
     @catalog = file_fixture("cryptics.json").read
   end
 
@@ -36,11 +40,46 @@ class SeedsTest < ActiveSupport::TestCase
     assert_match "42 creados", output
   end
 
+  test "crea jugadores con partidas de ejemplo válidas y con los puntos del ScoreCalculator" do
+    stub_source
+
+    load_seeds
+
+    assert_equal 6, Player.count
+    assert Player.find_by!(name: "Troll99").blocked?, "uno bloqueado, para probar que no sale en el ranking"
+    assert Game.solved.exists?
+    assert Game.surrendered.exists?
+    assert Game.in_progress.exists?
+    assert Game.pending.exists?
+    assert Game.where(started_at: Time.current.all_day).exists?, "hay partidas de hoy"
+    assert Game.where(started_at: ..3.days.ago).exists?, "y de días anteriores (para las rachas)"
+    assert Game.all.all?(&:valid?)
+
+    # Los puntos guardados son los que calcula el juego.
+    game = Game.solved.first
+    expected = ScoreCalculator.new(cryptic_type: game.cryptic.cryptic_type, difficulty: game.cryptic.difficulty,
+                                   elapsed_seconds: game.elapsed_seconds, hints_used: game.hints_used, streak_days: 1)
+    assert_operator game.points, :>=, expected.points
+  end
+
+  test "genera siempre los mismos datos de ejemplo" do
+    stub_source
+    load_seeds
+    first_run = Game.order(:id).map { |game| [ game.player.name, game.cryptic.source_id, game.status, game.points ] }
+
+    Game.delete_all
+    Player.delete_all
+    load_seeds
+    second_run = Game.order(:id).map { |game| [ game.player.name, game.cryptic.source_id, game.status, game.points ] }
+
+    assert_equal first_run, second_run
+  end
+
   test "es idempotente: correrlo dos veces no duplica nada" do
     stub_source
     load_seeds
 
-    assert_no_difference [ "User.count", "CrypticType.count", "Difficulty.count", "Cryptic.count" ] do
+    assert_no_difference [ "User.count", "CrypticType.count", "Difficulty.count", "Cryptic.count", "Player.count", "Game.count" ] do
       load_seeds
     end
     assert Synchronization.last.unchanged?
@@ -53,6 +92,7 @@ class SeedsTest < ActiveSupport::TestCase
 
     assert User.exists?(email_address: "admin@rubipticos.test")
     assert_equal 0, Cryptic.count
+    assert_equal 0, Game.count, "sin crípticos no hay partidas de ejemplo"
     assert Synchronization.last.failed?
     assert_match "No se pudo cargar el catálogo", output
   end
