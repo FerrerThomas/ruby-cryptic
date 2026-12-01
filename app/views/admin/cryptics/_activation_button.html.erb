@@ -1,0 +1,14 @@
+<%# Activar = POST, desactivar = DELETE sobre /admin/cryptics/:id/activation.
+    button_to arma un formulario chiquito (con el token CSRF), porque un link no puede hacer POST ni DELETE. %>
+<% if cryptic.active? %>
+  <%= button_to admin_cryptic_activation_path(cryptic), method: :delete,
+        class: "btn btn-sm btn-outline-secondary text-nowrap",
+        form: { data: { turbo_confirm: "¿Desactivar «#{cryptic.source_id}»? Deja de aparecer en el juego." } } do %>
+    <i class="bi bi-eye-slash" aria-hidden="true"></i> Desactivar
+  <% end %>
+<% else %>
+  <%= button_to admin_cryptic_activation_path(cryptic), method: :post,
+        class: "btn btn-sm btn-outline-success text-nowrap" do %>
+    <i class="bi bi-eye" aria-hidden="true"></i> Activar
+  <% end %>
+<% end %>

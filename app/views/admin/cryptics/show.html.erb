@@ -1,0 +1,107 @@
+<% content_for :title, "Críptico #{@cryptic.source_id}" %>
+
+<div class="pb-3 mb-4 border-bottom d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <div class="eyebrow d-flex align-items-center gap-2">
+      <span class="gem-diamond"></span>
+      <%= link_to "Crípticos", admin_cryptics_path, class: "text-reset" %> / <span class="font-monospace"><%= @cryptic.source_id %></span>
+    </div>
+    <h1 class="mb-2 h2"><%= @cryptic.to_s %></h1>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <%= render "status", cryptic: @cryptic %>
+      <span class="badge badge-role"><%= @cryptic.cryptic_type.name %></span>
+      <span class="badge badge-role"><%= @cryptic.difficulty.name %></span>
+      <% if @cryptic.daily_eligible? %>
+        <span class="badge text-bg-warning" id="daily-eligibility"><i class="bi bi-sun" aria-hidden="true"></i> Puede ser críptico del día</span>
+      <% else %>
+        <span class="badge text-bg-light border" id="daily-eligibility">No sale como críptico del día</span>
+      <% end %>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <%# Críptico del día (#28): POST = permitir, DELETE = sacar. %>
+    <% if @cryptic.daily_eligible? %>
+      <%= button_to admin_cryptic_daily_eligibility_path(@cryptic), method: :delete,
+            class: "btn btn-sm btn-outline-secondary text-nowrap" do %>
+        <i class="bi bi-sun" aria-hidden="true"></i> Sacar del críptico del día
+      <% end %>
+    <% else %>
+      <%= button_to admin_cryptic_daily_eligibility_path(@cryptic), method: :post,
+            class: "btn btn-sm btn-outline-warning text-nowrap" do %>
+        <i class="bi bi-sun" aria-hidden="true"></i> Permitir como críptico del día
+      <% end %>
+    <% end %>
+    <%= render "activation_button", cryptic: @cryptic %>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-gem-frame h-100">
+      <section class="card-gem h-100 p-4">
+        <h2 class="h5 mb-3">Solución</h2>
+        <dl class="row mb-0">
+          <dt class="col-sm-4"><%= Cryptic.human_attribute_name(:answer) %></dt>
+          <dd class="col-sm-8 font-monospace fw-bold"><%= @cryptic.answer %></dd>
+
+          <% Cryptic::LIST_ATTRIBUTES.each do |attribute| %>
+            <dt class="col-sm-4"><%= Cryptic.human_attribute_name(attribute) %></dt>
+            <dd class="col-sm-8"><%= @cryptic.public_send(attribute).map { |fragment| "«#{fragment}»" }.to_sentence.presence || "—" %></dd>
+          <% end %>
+
+          <dt class="col-sm-4"><%= Cryptic.human_attribute_name(:help_text) %></dt>
+          <dd class="col-sm-8"><%= @cryptic.help_text.presence || "—" %></dd>
+
+          <dt class="col-sm-4"><%= Cryptic.human_attribute_name(:explanation) %></dt>
+          <dd class="col-sm-8 mb-0"><%= @cryptic.explanation.presence || "—" %></dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <div class="col-lg-5 d-flex flex-column gap-4">
+    <div class="card-gem-frame">
+      <section class="card-gem p-4">
+        <h2 class="h5 mb-3">Procedencia</h2>
+        <dl class="row mb-0 small">
+          <dt class="col-5"><%= Cryptic.human_attribute_name(:source_id) %></dt>
+          <dd class="col-7 font-monospace"><%= @cryptic.source_id %></dd>
+          <dt class="col-5"><%= Cryptic.human_attribute_name(:origin) %></dt>
+          <dd class="col-7"><%= @cryptic.origin %></dd>
+          <dt class="col-5"><%= Cryptic.human_attribute_name(:author) %></dt>
+          <dd class="col-7"><%= @cryptic.author.presence || "—" %></dd>
+          <dt class="col-5">Última actualización</dt>
+          <dd class="col-7 mb-0"><%= l(@cryptic.updated_at, format: :short) %></dd>
+        </dl>
+      </section>
+    </div>
+
+    <div class="card-gem-frame">
+      <section class="card-gem p-4">
+        <h2 class="h5 mb-3">Estadísticas</h2>
+        <div class="row g-2 text-center">
+          <div class="col-4">
+            <div class="fs-3 font-monospace" id="stat-played"><%= @stats.played_count %></div>
+            <div class="small text-secondary">Veces jugado</div>
+          </div>
+          <div class="col-4">
+            <div class="fs-3 font-monospace" id="stat-solved"><%= format_percentage(@stats.solved_percentage) %></div>
+            <div class="small text-secondary">Resuelto</div>
+          </div>
+          <div class="col-4">
+            <div class="fs-3 font-monospace" id="stat-time"><%= format_duration(@stats.average_seconds) %></div>
+            <div class="small text-secondary">Tiempo promedio</div>
+          </div>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">
+          <% if @stats.played? %>
+            <%= @stats.solved_count %> resueltas y <%= @stats.finished_count - @stats.solved_count %> rendidas.
+            El porcentaje es sobre las terminadas; el tiempo, de las resueltas.
+          <% else %>
+            Todavía nadie lo jugó.
+          <% end %>
+        </p>
+      </section>
+    </div>
+  </div>
+</div>

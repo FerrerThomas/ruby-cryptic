@@ -1,0 +1,8 @@
+<%# Estado de un críptico. Si está inactivo, dice quién lo desactivó (ver deactivated_by_sync). %>
+<% if cryptic.active? %>
+  <span class="badge text-bg-success">Activo</span>
+<% elsif cryptic.deactivated_by_sync? %>
+  <span class="badge text-bg-secondary" title="Ya no viene en la fuente. Si vuelve a aparecer, la sincronización lo reactiva.">Inactivo · no está en la fuente</span>
+<% else %>
+  <span class="badge text-bg-secondary" title="Lo desactivó un admin. La sincronización no lo reactiva.">Inactivo · por un admin</span>
+<% end %>

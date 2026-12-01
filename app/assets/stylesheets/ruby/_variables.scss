@@ -52,3 +52,22 @@ $input-focus-border-color: $ruby-500;
 $input-btn-focus-color: rgba($ruby-600, .2);
 $input-placeholder-color: $ink-faint;
 $form-label-font-weight: 600;
+
+// --- Tema oscuro del sitio público (data-bs-theme="dark", ver ruby/_site.scss) ---
+// Noche: fondos casi negros con un tinte rubí.
+$night-900: #140D0F;
+$night-800: #1F1518;
+$night-700: #2C1E22;
+$night-600: #45292F;
+$night-text: #EFE8E2;
+$night-muted: #B5AAA2;
+$night-850: #1A1114;               // hueco del "Próximamente", entre el fondo y las tarjetas
+$night-line: #6A3540;              // bordes tallados finos (el $ruby-200 del tema claro)
+$night-mark: rgba($ruby-500, .22); // fondo de las letras resaltadas del críptico de muestra
+
+// Bootstrap usa estas variables en su modo oscuro.
+$body-bg-dark: $night-900;
+$body-color-dark: $night-text;
+$border-color-dark: $night-600;
+$link-color-dark: $ruby-300;
+$link-hover-color-dark: $ruby-200;

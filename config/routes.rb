@@ -1,4 +1,12 @@
 Rails.application.routes.draw do
+  # Sitio público: sin login, el jugador se identifica con una cookie firmada.
+  # Las URLs que ve el jugador van en español (path:); los controladores y los
+  # helpers siguen en inglés como el resto del código (streak_path → /racha).
+  root "home#show"
+  resource :streak, only: :show, path: "racha"                 # Mi racha
+  resource :leaderboard, only: :show, path: "tabla"            # Tabla de posiciones
+  resource :instructions, only: :show, path: "como-se-juega"   # Cómo se juega
+
   resource :session
 
   # Backend de administración (requiere login)
@@ -17,6 +25,21 @@ Rails.application.routes.draw do
         patch :deactivate
         patch :activate
       end
+    end
+
+    # Sincronización del catálogo (solo admin):
+    #   GET  /admin/synchronizations      historial + botón «Sincronizar ahora»
+    #   POST /admin/synchronizations      sincroniza (llama a CrypticSynchronizer)
+    #   GET  /admin/synchronizations/:id  informe de una sincronización
+    resources :synchronizations, only: %i[ index show create ]
+
+    # Listado y detalle de crípticos (solo admin). Activar = POST, desactivar = DELETE:
+    #   POST   /admin/cryptics/:cryptic_id/activation
+    #   DELETE /admin/cryptics/:cryptic_id/activation
+    resources :cryptics, only: %i[ index show ] do
+      resource :activation, only: %i[ create destroy ], module: :cryptics
+      # Puede salir como críptico del día (#28): POST = sí, DELETE = no.
+      resource :daily_eligibility, only: %i[ create destroy ], module: :cryptics
     end
   end
 
@@ -37,7 +60,4 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end

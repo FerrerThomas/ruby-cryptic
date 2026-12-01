@@ -1,0 +1,77 @@
+<% content_for :title, "Informe de sincronización" %>
+
+<div class="pb-3 mb-4 border-bottom d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <div class="eyebrow d-flex align-items-center gap-2">
+      <span class="gem-diamond"></span>
+      <%= link_to "Sincronización", admin_synchronizations_path, class: "text-reset" %> / Informe
+    </div>
+    <h1 class="mb-2 h2">Informe del <%= l(@synchronization.created_at, format: :long) %></h1>
+    <div class="d-flex flex-wrap gap-2 align-items-center small">
+      <%= render "status", synchronization: @synchronization %>
+      <span>por <strong><%= @synchronization.user&.email_address || "el sistema (seeds o consola)" %></strong></span>
+    </div>
+  </div>
+  <%= render "sync_button" %>
+</div>
+
+<p class="lead"><%= @synchronization.summary %></p>
+
+<% if @synchronization.failed? %>
+  <div class="alert alert-danger">
+    <h2 class="h5 alert-heading"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Error</h2>
+    <p class="mb-1"><%= @synchronization.error_message %></p>
+    <p class="mb-0 small">
+      No se modificó ningún críptico. Revisá la conexión o la
+      <%= link_to "URL de la fuente", edit_admin_settings_path, class: "alert-link" %> y volvé a intentar.
+    </p>
+  </div>
+<% end %>
+
+<% if @synchronization.success? %>
+  <%# Los 4 contadores del enunciado %>
+  <div class="row g-3 mb-4">
+    <% Synchronization::COUNTS.each do |count| %>
+      <div class="col-6 col-md-3">
+        <div class="card-gem-frame h-100">
+          <section class="card-gem h-100 p-3 text-center">
+            <div class="display-6 font-monospace"><%= @synchronization.public_send(count) %></div>
+            <div class="small text-secondary"><%= Synchronization.human_attribute_name(count) %></div>
+          </section>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @synchronization.rejections.any? %>
+    <h2 class="h4 mb-3">Rechazados</h2>
+    <p class="small text-secondary">No se guardaron. Si ya existían, quedaron con su versión anterior.</p>
+    <div class="card-gem-frame mb-4">
+      <section class="card-gem p-0 overflow-x-auto">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col" class="ps-3" style="width: 8rem;">Id</th>
+              <th scope="col" class="pe-3">Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @synchronization.rejections.each do |rejection| %>
+              <tr>
+                <td class="ps-3 font-monospace"><%= rejection["id"] %></td>
+                <td class="pe-3"><%= rejection["reason"] %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  <% end %>
+<% end %>
+
+<dl class="row small text-secondary">
+  <dt class="col-sm-2">Fuente</dt>
+  <dd class="col-sm-10 font-monospace text-break"><%= @synchronization.source_url %></dd>
+  <dt class="col-sm-2">Versión</dt>
+  <dd class="col-sm-10 font-monospace"><%= @synchronization.version || "—" %></dd>
+</dl>

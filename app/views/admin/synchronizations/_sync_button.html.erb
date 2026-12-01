@@ -1,0 +1,9 @@
+<%# «Sincronizar ahora»: POST /admin/synchronizations.
+    El pedido puede tardar unos segundos (timeout de 10 s): data-turbo-submits-with deshabilita
+    el botón y cambia el texto mientras espera, así nadie lo aprieta dos veces. %>
+<%= button_to admin_synchronizations_path, method: :post,
+      class: "btn btn-gem px-4 py-2 d-flex align-items-center gap-2",
+      data: { turbo_submits_with: "Sincronizando…" } do %>
+  <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+  <span>Sincronizar ahora</span>
+<% end %>

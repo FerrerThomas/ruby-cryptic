@@ -25,6 +25,9 @@ es:
       game:
         one: Partida
         other: Partidas
+      daily_cryptic:
+        one: Críptico del día
+        other: Crípticos del día
     attributes:
       user:
         email_address: Email
@@ -60,6 +63,10 @@ es:
         author: Autor
         origin: Origen
         active: Activo
+        daily_eligible: Puede ser críptico del día
+      daily_cryptic:
+        date: Fecha
+        cryptic: Críptico
       synchronization:
         user: Admin
         status: Resultado

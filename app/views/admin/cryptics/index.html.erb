@@ -1,0 +1,94 @@
+<% content_for :title, "Crípticos" %>
+
+<div class="pb-3 mb-4 border-bottom">
+  <div class="eyebrow d-flex align-items-center gap-2"><span class="gem-diamond"></span> Catálogo</div>
+  <h1 class="mb-1">Crípticos</h1>
+  <p class="brand-tagline mb-0">
+    Vienen de la fuente configurada y no se editan acá. Un críptico inactivo no aparece en el juego,
+    pero se conserva con su historial.
+  </p>
+</div>
+
+<%# Formulario GET: los filtros quedan en la URL. %>
+<%= form_with url: admin_cryptics_path, method: :get, class: "row g-2 align-items-end mb-4" do |form| %>
+  <div class="col-sm-6 col-lg">
+    <%= form.label :difficulty_id, "Dificultad", class: "form-label small mb-1" %>
+    <%= form.select :difficulty_id, options_from_collection_for_select(@difficulties, :id, :name, @filters[:difficulty_id]),
+          { include_blank: "Todas" }, class: "form-select form-select-sm" %>
+  </div>
+  <div class="col-sm-6 col-lg">
+    <%= form.label :cryptic_type_id, "Tipo", class: "form-label small mb-1" %>
+    <%= form.select :cryptic_type_id, options_from_collection_for_select(@cryptic_types, :id, :name, @filters[:cryptic_type_id]),
+          { include_blank: "Todos" }, class: "form-select form-select-sm" %>
+  </div>
+  <div class="col-sm-6 col-lg">
+    <%= form.label :status, "Estado", class: "form-label small mb-1" %>
+    <%= form.select :status, options_for_select([ [ "Activos", "active" ], [ "Inactivos", "inactive" ] ], @filters[:status]),
+          { include_blank: "Todos" }, class: "form-select form-select-sm" %>
+  </div>
+  <div class="col-sm-6 col-lg">
+    <%= form.label :origin, "Origen", class: "form-label small mb-1" %>
+    <%= form.select :origin, options_for_select(@origins, @filters[:origin]),
+          { include_blank: "Todos" }, class: "form-select form-select-sm" %>
+  </div>
+  <div class="col-lg-auto d-flex gap-2">
+    <%= form.button type: "submit", name: nil, class: "btn btn-sm btn-gem px-3" do %>
+      <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar
+    <% end %>
+    <%= link_to "Limpiar", admin_cryptics_path, class: "btn btn-sm btn-outline-secondary" %>
+  </div>
+<% end %>
+
+<p class="small text-secondary mb-2">
+  <%= pluralize(@cryptics.size, "críptico", plural: "crípticos") %>
+  (<%= @cryptics.count(&:active?) %> activos)
+</p>
+
+<% if @cryptics.empty? %>
+  <div class="alert alert-light border">
+    No hay crípticos con esos filtros.
+    <% if Cryptic.none? %>
+      Todavía no se sincronizó el catálogo: corré <span class="font-monospace">bin/rails db:seed</span>.
+    <% end %>
+  </div>
+<% else %>
+  <div class="card-gem-frame">
+    <section class="card-gem p-0 overflow-x-auto">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col" class="ps-3">Id</th>
+            <th scope="col">Enunciado</th>
+            <th scope="col">Respuesta</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Dificultad</th>
+            <th scope="col">Origen</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="text-end" title="Partidas en las que apretaron Jugar">Jugado</th>
+            <th scope="col" class="text-end" title="Resueltas sobre terminadas (resueltas + rendidas)">% resuelto</th>
+            <th scope="col" class="text-end text-nowrap" title="De los que lo resolvieron">Tiempo prom.</th>
+            <th scope="col" class="pe-3"><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @cryptics.each do |cryptic| %>
+            <tr id="<%= dom_id(cryptic) %>" class="<%= "text-secondary" unless cryptic.active? %>">
+              <td class="ps-3 font-monospace small text-nowrap"><%= cryptic.source_id %></td>
+              <td><%= link_to cryptic.to_s, admin_cryptic_path(cryptic) %></td>
+              <td class="font-monospace"><%= cryptic.answer %></td>
+              <td class="text-nowrap"><%= cryptic.cryptic_type.name %></td>
+              <td class="text-nowrap"><%= cryptic.difficulty.name %></td>
+              <td class="small"><%= cryptic.origin %></td>
+              <td><%= render "status", cryptic: cryptic %></td>
+              <% stats = @stats[cryptic.id] %>
+              <td class="text-end font-monospace"><%= stats.played_count %></td>
+              <td class="text-end font-monospace"><%= format_percentage(stats.solved_percentage) %></td>
+              <td class="text-end font-monospace text-nowrap"><%= format_duration(stats.average_seconds) %></td>
+              <td class="pe-3 text-end"><%= render "activation_button", cryptic: cryptic %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  </div>
+<% end %>

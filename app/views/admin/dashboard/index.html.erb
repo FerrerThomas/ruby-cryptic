@@ -5,3 +5,41 @@
   <h1 class="mb-0">Panel de administración</h1>
   <p class="brand-tagline mb-0">Sesión iniciada como <%= Current.user.email_address %>.</p>
 </div>
+
+<%# Críptico del día (#28) %>
+<div class="card-gem-frame" style="max-width: 48rem;">
+  <section class="card-gem p-4" id="daily-cryptic">
+    <h2 class="h4 mb-1"><i class="bi bi-sun" aria-hidden="true"></i> Críptico del día</h2>
+    <p class="small text-secondary mb-3">
+      El mismo para todos los jugadores, elegido a partir de la fecha. Vale el doble.
+    </p>
+
+    <% if @daily_cryptic %>
+      <p class="mb-1 small text-secondary">Hoy, <%= l(Date.current, format: :long) %>:</p>
+      <p class="fs-5 mb-1"><%= @daily_cryptic %></p>
+      <p class="small font-monospace mb-3">
+        <% if Current.user.admin? %>
+          <%= link_to @daily_cryptic.source_id, admin_cryptic_path(@daily_cryptic) %>
+        <% else %>
+          <%= @daily_cryptic.source_id %>
+        <% end %>
+        · <%= @daily_cryptic.cryptic_type.name %> · <%= @daily_cryptic.difficulty.name %>
+      </p>
+
+      <h3 class="h6 mb-2">Próximos días</h3>
+      <ul class="list-unstyled small mb-2" id="daily-upcoming">
+        <% @upcoming.each do |date, cryptic| %>
+          <li><span class="text-secondary"><%= l(date, format: "%a %d/%m") %>:</span> <span class="font-monospace"><%= cryptic&.source_id || "—" %></span></li>
+        <% end %>
+      </ul>
+      <p class="small text-secondary mb-0">
+        Los próximos pueden cambiar si se sincroniza el catálogo o si un admin cambia qué crípticos pueden salir.
+        El de hoy ya quedó fijo.
+      </p>
+    <% else %>
+      <div class="alert alert-light border mb-0">
+        No hay ningún críptico activo que pueda salir como críptico del día.
+      </div>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,10 @@
+<%# Encabezado de cada página del sitio público. Al lado del título va su enumeración,
+    como en un críptico: "Mi racha (2, 5)" = una palabra de 2 letras y otra de 5.
+    Uso: render "shared/page_header", title: "Mi racha" %>
+<header class="page-heading">
+  <h1 class="page-heading__title">
+    <%= title %>
+    <%# aria-hidden: para un lector de pantalla los números solo agregarían ruido. %>
+    <span class="enumeration" aria-hidden="true"><%= enumeration_for(title) %></span>
+  </h1>
+</header>
