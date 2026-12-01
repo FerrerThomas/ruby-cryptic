@@ -20,6 +20,14 @@ Rails.application.routes.draw do
     end
   end
 
+  # --- Sitio público: partida (#12) ---
+  # /jugar: elegir dificultad, o retomar la partida que quedó sin terminar.
+  get "jugar", to: "games#new", as: :play
+  # /partidas/:id: la partida. PATCH /partidas/:id/empezar: botón Jugar (arranca el reloj).
+  resources :games, path: "partidas", only: %i[ create show ] do
+    patch :start, on: :member, path: "empezar"
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

@@ -1,0 +1,19 @@
+<%# Terminada (resuelta o rendida): ahora sí se revela la respuesta y la explicación. %>
+<p class="fs-5 text-center mb-1"><%= cryptic.statement %> <%= cryptic.enumeration %></p>
+<p class="h3 text-center mb-3"><%= cryptic.answer %></p>
+
+<% if game.solved? %>
+  <p class="text-center mb-3">
+    ¡Resuelto! <strong><%= pluralize(game.points, "punto", plural: "puntos") %></strong>
+  </p>
+<% else %>
+  <p class="text-center mb-3">Te rendiste: 0 puntos.</p>
+<% end %>
+
+<% if cryptic.explanation.present? %>
+  <hr class="gem-rule">
+  <p class="small mb-4"><%= cryptic.explanation %></p>
+<% end %>
+
+<%= link_to "Jugar otro", play_path,
+      class: "btn btn-gem w-100 py-2" %>

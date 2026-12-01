@@ -1,0 +1,12 @@
+<%# Asignado pero sin empezar: no se muestra el enunciado hasta apretar Jugar. %>
+<h1 class="h3 text-center mb-1">Tu críptico está listo</h1>
+<p class="brand-tagline small text-center mb-4">
+  Cuando apretes Jugar arranca el reloj. Si cerrás la pestaña, el reloj sigue corriendo
+  y al volver retomás esta misma partida.
+</p>
+
+<%= button_to start_game_path(game), method: :patch,
+      class: "btn btn-gem w-100 py-2 d-flex align-items-center justify-content-center gap-2" do %>
+  <i class="bi bi-play-fill" aria-hidden="true"></i>
+  <span>Jugar</span>
+<% end %>
