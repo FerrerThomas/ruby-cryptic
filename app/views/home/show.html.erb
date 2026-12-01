@@ -1,0 +1,67 @@
+<% content_for :title, "Rubípticos · Acertijos crípticos" %>
+
+<div class="home">
+  <section class="home__intro" aria-labelledby="home-title">
+    <h1 id="home-title" class="home__title">Descifrá la palabra escondida</h1>
+    <%# El texto lo edita el admin en Configuración como texto común. h() escapa todo el HTML
+        (un <b> se ve tal cual) y simple_format solo convierte los saltos de línea en párrafos.
+        Sin h(), simple_format sanitizaría: sacaría los scripts pero dejaría pasar <b>, <a>... %>
+    <div class="home__welcome site-welcome"><%= simple_format(h(@welcome_text)) %></div>
+
+    <div class="home__actions">
+      <%= link_to instructions_path, class: "btn btn-gem px-4 py-2" do %>
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i> Cómo se juega
+      <% end %>
+      <%= link_to "Ver la tabla de posiciones", leaderboard_path, class: "site-link" %>
+    </div>
+  </section>
+
+  <%# Críptico INVENTADO para la portada, no es del catálogo (el enunciado prohíbe
+      regalar respuestas). Muestra las tres partes: definición, indicador y material.
+      "Al sur ubican" esconde RUBÍ: su-R UBI-can, leído de corrido. %>
+  <aside class="clue-sample" aria-labelledby="clue-sample-title">
+    <div class="card-gem-frame">
+      <div class="card-gem clue-sample__card">
+        <span class="card-gem__corner card-gem__corner--tl"></span>
+        <span class="card-gem__corner card-gem__corner--tr"></span>
+        <span class="card-gem__corner card-gem__corner--bl"></span>
+        <span class="card-gem__corner card-gem__corner--br"></span>
+
+        <h2 id="clue-sample-title" class="eyebrow clue-sample__label">Un críptico de muestra</h2>
+        <p class="clue-sample__clue">
+          Al <span class="clue-mark clue-mark--material">su<b>r ubi</b>can</span>,
+          <span class="clue-mark clue-mark--indicator">escondida</span>,
+          <span class="clue-mark clue-mark--definition">una piedra roja</span>
+          <span class="enumeration">(4)</span>
+        </p>
+
+        <%# Las casillas son decorativas: la respuesta, en texto, está en la explicación. %>
+        <ol class="clue-tiles" aria-hidden="true">
+          <li>R</li><li>U</li><li>B</li><li>Í</li>
+        </ol>
+
+        <details class="clue-sample__solution">
+          <summary><i class="bi bi-chevron-right" aria-hidden="true"></i> Ver cómo se resuelve</summary>
+          <dl class="clue-legend">
+            <div>
+              <dt>Definición</dt>
+              <dd>«una piedra roja», al final de la frase.</dd>
+            </div>
+            <div>
+              <dt>Indicador</dt>
+              <dd>«escondida»: la respuesta está oculta en el texto.</dd>
+            </div>
+            <div>
+              <dt>Material</dt>
+              <dd>«sur ubican», leído de corrido: su<b>R UBI</b>can. Respuesta: <b>RUBÍ</b>.</dd>
+            </div>
+          </dl>
+        </details>
+      </div>
+    </div>
+  </aside>
+
+  <div class="home__next">
+    <%= render "shared/coming_soon", message: "Muy pronto vas a poder elegir una dificultad y empezar a jugar." %>
+  </div>
+</div>
