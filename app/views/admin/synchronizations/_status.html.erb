@@ -1,0 +1,5 @@
+<%# Resultado de una sincronización, con el nombre en castellano de config/locales/es.yml. %>
+<% css = { "success" => "text-bg-success", "unchanged" => "text-bg-secondary", "failed" => "text-bg-danger" } %>
+<span class="badge <%= css[synchronization.status] %>">
+  <%= t("activerecord.attributes.synchronization.statuses.#{synchronization.status}") %>
+</span>

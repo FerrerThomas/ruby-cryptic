@@ -121,6 +121,9 @@ Los admins gestionan los usuarios en **Usuarios** (`/admin/users`): alta, edici�
   - Un críptico existente que llega inválido se rechaza y conserva su versión anterior.
   - **Desactivados**: la sincronización solo cambia `active` de los que ella misma desactivó (`deactivated_by_sync`). Si vuelven a la fuente, se reactivan. Los que desactivó un admin a mano siguen desactivados.
   - En los tests, WebMock simula las respuestas HTTP. Hay una copia de los dos catálogos de la cátedra en `test/fixtures/files/`.
+  - **Pantalla de sincronización** (`/admin/synchronizations`, solo admins): botón «Sincronizar ahora», informe de cada sincronización e historial (las últimas 50).
+    - El botón (`POST`) llama al servicio y redirige al informe. Muestra los 4 contadores, los rechazados con id y motivo, o el error si falló.
+    - La sincronización corre dentro del pedido, así que puede tardar hasta 10 s. Mientras tanto, `data-turbo-submits-with` deshabilita el botón para que no se mande dos veces.
 
 ## Guía de estilos
 
