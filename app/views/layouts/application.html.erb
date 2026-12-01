@@ -1,31 +1,46 @@
+<%# Layout del sitio público (jugadores). El backend usa layouts/admin y el login layouts/sessions. %>
 <!DOCTYPE html>
 <html lang="es">
   <head>
-    <meta charset="utf-8">
-    <title><%= content_for(:title) || "Rubípticos" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Rubípticos">
-    <meta name="mobile-web-app-capable" content="yes">
-    <%= csrf_meta_tags %>
-    <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%= render "layouts/fonts" %>
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
+    <%= render "layouts/head", theme: true %>
   </head>
 
-  <body class="bg-ruby-crystal min-vh-100">
-    <%= yield %>
+  <body class="bg-ruby-crystal site-body min-vh-100 d-flex flex-column">
+    <a class="site-skip visually-hidden-focusable" href="#contenido">Ir al contenido</a>
+
+    <header class="site-header sticky-top">
+      <div class="container site-header__bar">
+        <%= link_to root_path, class: "site-brand" do %>
+          <%= render "shared/gem_logo" %>
+          <span class="d-flex flex-column gap-1">
+            <span class="brand-title">Rubípticos</span>
+            <span class="brand-tagline d-none d-sm-inline">Acertijos de palabras</span>
+          </span>
+        <% end %>
+
+        <%# En pantallas chicas este menú se muestra como barra fija abajo (ver _site.scss). %>
+        <nav class="site-nav" aria-label="Secciones">
+          <%= site_nav_link "Jugar", root_path, icon: "puzzle" %>
+          <%= site_nav_link "Mi racha", streak_path, icon: "fire" %>
+          <%= site_nav_link "Tabla de posiciones", leaderboard_path, icon: "trophy" %>
+          <%= site_nav_link "Cómo se juega", instructions_path, icon: "question-circle" %>
+        </nav>
+
+        <%# Etiqueta fija y aria-pressed para el estado (patrón WAI-ARIA de botón que se activa).
+            Los dos íconos están en el HTML y el CSS muestra el del tema actual, sin esperar al JS. %>
+        <button type="button" class="site-theme-toggle"
+                data-controller="theme" data-action="theme#toggle"
+                aria-pressed="false" aria-label="Tema oscuro" title="Cambiar entre tema claro y oscuro">
+          <i class="bi bi-moon-stars site-theme-toggle__when-light" aria-hidden="true"></i>
+          <i class="bi bi-sun site-theme-toggle__when-dark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <%# tabindex="-1" para que el link "Ir al contenido" le pase el foco al main. %>
+    <main id="contenido" class="container site-main flex-grow-1" tabindex="-1">
+      <%= render "shared/flash" %>
+      <%= yield %>
+    </main>
   </body>
 </html>

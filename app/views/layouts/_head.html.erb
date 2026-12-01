@@ -1,0 +1,22 @@
+<%# <head> común del sitio público y del login del admin.
+    theme: true (solo el sitio público) agrega el script que aplica el tema guardado:
+    va después del charset y el viewport, y antes de la hoja de estilos. %>
+<meta charset="utf-8">
+<title><%= content_for(:title) || "Rubípticos" %></title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<%= render "layouts/theme_script" if local_assigns[:theme] %>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Rubípticos">
+<meta name="mobile-web-app-capable" content="yes">
+<%= csrf_meta_tags %>
+<%= csp_meta_tag %>
+
+<%= yield :head %>
+
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+
+<%= render "layouts/fonts" %>
+<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+<%= javascript_importmap_tags %>

@@ -1,0 +1,12 @@
+<%# Aplica el tema guardado ANTES de que se pinte la página, así no hay un parpadeo
+    del tema claro al cargar. Si el jugador nunca eligió, se usa el del sistema operativo.
+    El botón para cambiarlo es theme_controller.js. Es solo una preferencia visual:
+    el enunciado permite guardarla en localStorage (los puntos, nunca). %>
+<%= javascript_tag nonce: true do %>
+  (function () {
+    var saved = null
+    try { saved = localStorage.getItem("theme") } catch (error) {}
+    var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches
+    document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light")
+  })()
+<% end %>
