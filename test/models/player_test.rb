@@ -46,6 +46,22 @@ class PlayerTest < ActiveSupport::TestCase
     assert_includes player.errors[:name].first, "pedrito_2"
   end
 
+  test "un nombre bloqueado no se puede usar y no se sugiere una variante" do
+    player = Player.new(name: "nombrefeo")
+    player.valid?
+
+    assert player.errors.of_kind?(:name, :taken)
+    assert_not_includes player.errors[:name].first, "nombrefeo_2"
+  end
+
+  test "un nombre vacío da un solo error" do
+    player = Player.new(name: "   ")
+    player.valid?
+
+    assert_equal 1, player.errors[:name].size
+    assert player.errors.of_kind?(:name, :blank)
+  end
+
   test "un jugador puede guardarse con su mismo nombre, o cambiarlo de mayúsculas" do
     player = players(:pedrito)
 
@@ -82,9 +98,18 @@ class PlayerTest < ActiveSupport::TestCase
   end
 
   test "la base rechaza un nombre repetido aunque se saltee la validación" do
-    player = Player.new(name: "Otro", normalized_name: "pedrito")
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      Player.new(name: "PEDRITO").save!(validate: false)
+    end
+  end
 
-    assert_raises(ActiveRecord::RecordNotUnique) { player.save!(validate: false) }
+  test "el nombre normalizado se actualiza aunque se guarde sin validar" do
+    player = players(:pedrito)
+    player.update_attribute(:name, "Otro")
+
+    assert_equal "otro", player.reload.normalized_name
+    assert Player.new(name: "Pedrito").valid?, "el nombre viejo queda libre"
+    assert_not Player.new(name: "OTRO").valid?
   end
 
   test "la base rechaza un token repetido" do

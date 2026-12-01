@@ -16,12 +16,15 @@ class Player < ApplicationRecord
   # "Sin espacios al principio ni al final": se sacan antes de validar y guardar.
   normalizes :name, with: ->(name) { name.strip }
 
-  validates :name, presence: true, length: { in: NAME_LENGTH }
+  # allow_blank: si está vacío alcanza con el error de presence, sin sumar "es demasiado corto".
+  validates :name, presence: true, length: { in: NAME_LENGTH, allow_blank: true }
   validate :name_not_taken
   validates :blocked, inclusion: { in: [ true, false ] }
 
-  # La copia en minúsculas se calcula sola cada vez que se valida.
-  before_validation :set_normalized_name
+  # La copia en minúsculas se calcula al guardar. Es before_save y no before_validation
+  # porque save(validate: false) y update_attribute no validan, pero sí guardan: así la
+  # copia nunca queda desactualizada y el índice único siempre protege.
+  before_save :set_normalized_name
 
   # Los bloqueados no aparecen en la tabla de posiciones.
   scope :unblocked, -> { where(blocked: false) }
@@ -57,9 +60,17 @@ class Player < ApplicationRecord
     end
 
     # Si el nombre está tomado, se avisa y se sugiere una variante.
+    # Si lo tiene un jugador bloqueado es un nombre ofensivo: no se sugiere una variante.
     def name_not_taken
-      return if name.blank? || !self.class.name_taken?(name, except: id)
+      return if name.blank?
 
-      errors.add(:name, :taken, message: "ya está en uso. Probá con «#{self.class.suggest_name(name, except: id)}»")
+      owner = self.class.where.not(id: id).find_by(normalized_name: self.class.normalize_name(name))
+      return unless owner
+
+      if owner.blocked?
+        errors.add(:name, :taken, message: "no está disponible. Elegí otro")
+      else
+        errors.add(:name, :taken, message: "ya está en uso. Probá con «#{self.class.suggest_name(name, except: id)}»")
+      end
     end
 end
