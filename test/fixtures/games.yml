@@ -1,0 +1,31 @@
+# Los fixtures se insertan directo en la base: tienen que cumplir las restricciones
+# de la tabla (started_at según el estado, puntos según el estado, etc.).
+
+# Pedrito tiene asignado MATE pero todavía no apretó Jugar.
+pedrito_mate:
+  player: pedrito
+  cryptic: mate
+  status: pending
+  attempts_count: 0
+  hints_used: 0
+
+# Ñandú resolvió MATE en 40 segundos, con 1 pista y en el segundo intento.
+nandu_mate:
+  player: nandu
+  cryptic: mate
+  status: solved
+  started_at: <%= 1.hour.ago.to_fs(:db) %>
+  solved_at: <%= (1.hour.ago + 40.seconds).to_fs(:db) %>
+  attempts_count: 2
+  hints_used: 1
+  points: 80
+
+# Ñandú se rindió con CAMISA.
+nandu_camisa:
+  player: nandu
+  cryptic: camisa
+  status: surrendered
+  started_at: <%= 2.hours.ago.to_fs(:db) %>
+  attempts_count: 5
+  hints_used: 4
+  points: 0
