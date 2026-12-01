@@ -1,0 +1,82 @@
+<% content_for :title, "Usuarios" %>
+
+<div class="pb-3 mb-4 border-bottom d-flex flex-wrap align-items-end justify-content-between gap-3">
+  <div>
+    <div class="eyebrow d-flex align-items-center gap-2"><span class="gem-diamond"></span> Backend</div>
+    <h1 class="mb-1">Usuarios</h1>
+    <p class="brand-tagline mb-0">
+      Quiénes pueden entrar al backend y con qué rol.
+      <span class="font-monospace small text-secondary ms-1">
+        <%= pluralize(@users.count(&:active?), "activo", plural: "activos") %> ·
+        <%= pluralize(@users.count { |user| !user.active? }, "desactivado", plural: "desactivados") %>
+      </span>
+    </p>
+  </div>
+  <%= link_to new_admin_user_path, class: "btn btn-gem px-3 py-2 d-flex align-items-center gap-2" do %>
+    <i class="bi bi-person-plus" aria-hidden="true"></i>
+    <span>Nuevo usuario</span>
+  <% end %>
+</div>
+
+<div class="card-gem-frame">
+  <section class="card-gem p-3 p-sm-4">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Email</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="d-none d-md-table-cell">Alta</th>
+            <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <%# Los desactivados se ven apagados, salvo los botones. %>
+            <% muted = "opacity-50" unless user.active? %>
+            <tr class="<%= "user-inactive" unless user.active? %>">
+              <td class="<%= muted %>">
+                <span class="fw-semibold"><%= user.email_address %></span>
+                <% if user == Current.user %>
+                  <span class="small text-secondary">(vos)</span>
+                <% end %>
+              </td>
+              <td class="<%= muted %>"><span class="badge badge-role"><%= t("activerecord.attributes.user.roles.#{user.role}") %></span></td>
+              <td class="<%= muted %>">
+                <% if user.active? %>
+                  <span class="text-success small fw-semibold"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Activo</span>
+                <% else %>
+                  <span class="text-secondary small fw-semibold"><i class="bi bi-slash-circle" aria-hidden="true"></i> Desactivado</span>
+                <% end %>
+              </td>
+              <td class="<%= class_names("d-none d-md-table-cell font-monospace small text-secondary", muted) %>"><%= l(user.created_at.to_date) %></td>
+              <td>
+                <div class="d-flex justify-content-end gap-2">
+                  <%= link_to edit_admin_user_path(user), class: "btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" do %>
+                    <i class="bi bi-pencil" aria-hidden="true"></i><span>Editar</span>
+                  <% end %>
+
+                  <% if user == Current.user %>
+                    <%# No se puede desactivar a uno mismo (también lo controla el servidor). %>
+                  <% elsif user.active? %>
+                    <%= button_to deactivate_admin_user_path(user), method: :patch,
+                          class: "btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1",
+                          form: { data: { turbo_confirm: "¿Desactivar a #{user.email_address}? No va a poder entrar al backend." } } do %>
+                      <i class="bi bi-slash-circle" aria-hidden="true"></i><span>Desactivar</span>
+                    <% end %>
+                  <% else %>
+                    <%= button_to activate_admin_user_path(user), method: :patch,
+                          class: "btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1" do %>
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Reactivar</span>
+                    <% end %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

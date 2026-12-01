@@ -1,0 +1,13 @@
+<% content_for :title, "Nuevo usuario" %>
+
+<div class="pb-3 mb-4 border-bottom">
+  <div class="eyebrow d-flex align-items-center gap-2"><span class="gem-diamond"></span> Usuarios</div>
+  <h1 class="mb-1">Nuevo usuario</h1>
+  <p class="brand-tagline mb-0">Puede ser otro administrador o un editor de puntajes.</p>
+</div>
+
+<div class="card-gem-frame" style="max-width: 40rem;">
+  <section class="card-gem p-4 p-sm-5">
+    <%= render "form", user: @user %>
+  </section>
+</div>

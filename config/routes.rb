@@ -10,6 +10,14 @@ Rails.application.routes.draw do
 
     # URL de la fuente de crípticos y texto de bienvenida (solo admin)
     resource :settings, only: %i[ edit update ]
+
+    # Usuarios del backend (solo admin). No se borran: se desactivan.
+    resources :users, only: %i[ index new create edit update ] do
+      member do
+        patch :deactivate
+        patch :activate
+      end
+    end
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
