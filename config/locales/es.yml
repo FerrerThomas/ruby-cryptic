@@ -22,6 +22,9 @@ es:
       player:
         one: Jugador
         other: Jugadores
+      game:
+        one: Partida
+        other: Partidas
     attributes:
       user:
         email_address: Email
@@ -81,3 +84,17 @@ es:
         normalized_name: Nombre normalizado
         token: Token
         blocked: Bloqueado
+      game:
+        player: Jugador
+        cryptic: Críptico
+        status: Estado
+        started_at: Iniciada
+        solved_at: Resuelta
+        attempts_count: Intentos
+        hints_used: Pistas usadas
+        points: Puntos
+        statuses:
+          pending: Sin empezar
+          in_progress: En curso
+          solved: Resuelta
+          surrendered: Rendida

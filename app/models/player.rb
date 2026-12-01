@@ -13,6 +13,9 @@ class Player < ApplicationRecord
   # Genera un token aleatorio y único al crear el jugador (lo que va en la cookie).
   has_secure_token :token
 
+  # Sus partidas. Si se borrara el jugador, se van con él.
+  has_many :games, dependent: :destroy
+
   # "Sin espacios al principio ni al final": se sacan antes de validar y guardar.
   normalizes :name, with: ->(name) { name.strip }
 

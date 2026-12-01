@@ -14,6 +14,8 @@ class Cryptic < ApplicationRecord
 
   belongs_to :cryptic_type
   belongs_to :difficulty
+  # No se puede borrar un críptico que ya se jugó (se desactiva).
+  has_many :games, dependent: :restrict_with_error
 
   # El id de la fuente identifica al críptico al sincronizar: nunca cambia.
   attr_readonly :source_id

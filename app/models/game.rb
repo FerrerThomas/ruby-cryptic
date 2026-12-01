@@ -1,0 +1,86 @@
+# Una partida: un jugador jugando un críptico. Cada críptico se juega una sola vez
+# por jugador. El tiempo y los puntos los calcula siempre el servidor.
+#
+#   game = player.games.create!(cryptic: cryptic) # pending: asignado, sin reloj
+#   game.start!                                   # in_progress: apretó Jugar
+#   game.elapsed_seconds                          # => 42.0 (sigue corriendo)
+#   game.attempts_left                            # => 5
+#
+# Estados:
+#   pending      asignado, todavía no apretó Jugar (no ve el enunciado)
+#   in_progress  apretó Jugar; el reloj corre aunque cierre la pestaña
+#   solved       acertó: tiene solved_at y los puntos guardados
+#   surrendered  se rindió: 0 puntos
+class Game < ApplicationRecord
+  MAX_ATTEMPTS = 5
+  MAX_HINTS = ScoreCalculator::MAX_HINTS
+
+  belongs_to :player
+  belongs_to :cryptic
+
+  enum :status, { pending: "pending", in_progress: "in_progress",
+                  solved: "solved", surrendered: "surrendered" }, validate: true
+
+  validates :cryptic_id, uniqueness: { scope: :player_id, message: "ya lo jugó este jugador" }
+  validates :attempts_count, numericality: { only_integer: true, in: 0..MAX_ATTEMPTS }
+  validates :hints_used, numericality: { only_integer: true, in: 0..MAX_HINTS }
+  validates :started_at, presence: true, unless: :pending?
+  validates :started_at, absence: true, if: :pending?
+  validates :solved_at, presence: true, if: :solved?
+  validates :solved_at, absence: true, unless: :solved?
+  validate :solved_after_started
+  validate :points_match_status
+
+  # Las que todavía se pueden jugar: al volver, el jugador retoma esta.
+  scope :unfinished, -> { where(status: %w[pending in_progress]) }
+  scope :finished, -> { where(status: %w[solved surrendered]) }
+
+  # Apretó Jugar: recién ahí arranca el reloj. Llamarlo de nuevo no lo reinicia.
+  def start!(now = Time.current)
+    return if started_at
+
+    update!(status: :in_progress, started_at: now)
+  end
+
+  def unfinished?
+    pending? || in_progress?
+  end
+
+  def finished?
+    solved? || surrendered?
+  end
+
+  # Segundos desde que apretó Jugar hasta que acertó (o hasta ahora si sigue jugando).
+  # nil si todavía no empezó.
+  def elapsed_seconds(now = Time.current)
+    return unless started_at
+
+    (solved_at || now) - started_at
+  end
+
+  def attempts_left
+    MAX_ATTEMPTS - attempts_count
+  end
+
+  def hints_left
+    MAX_HINTS - hints_used
+  end
+
+  private
+    def solved_after_started
+      return unless solved_at && started_at && solved_at < started_at
+
+      errors.add(:solved_at, "no puede ser anterior al inicio")
+    end
+
+    # Abiertas sin puntos, resuelta 10 o más, rendida 0.
+    def points_match_status
+      if unfinished?
+        errors.add(:points, "se guardan recién al terminar") unless points.nil?
+      elsif solved?
+        errors.add(:points, "tienen que ser al menos #{ScoreCalculator::MIN_POINTS}") unless points.to_i >= ScoreCalculator::MIN_POINTS
+      elsif surrendered?
+        errors.add(:points, "tienen que ser 0 al rendirse") unless points == ScoreCalculator::SURRENDER_POINTS
+      end
+    end
+end
