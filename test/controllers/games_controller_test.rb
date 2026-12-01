@@ -148,6 +148,21 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_match "esconde MATE", response.body
   end
 
+  # --- Menú ---
+
+  test "«Jugar» queda marcado en /jugar y en la partida" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    sign_in_player(@player)
+
+    get game_path(game)
+    assert_select "nav.site-nav a.is-active[aria-current=page]", count: 1, text: "Jugar"
+
+    game.start!
+    game.update!(status: :surrendered, points: 0)
+    get play_path
+    assert_select "nav.site-nav a.is-active[aria-current=page]", count: 1, text: "Jugar"
+  end
+
   # --- Seguridad ---
 
   test "no puede ver ni empezar la partida de otro jugador" do
