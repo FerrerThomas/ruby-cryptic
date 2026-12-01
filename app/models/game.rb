@@ -35,6 +35,18 @@ class Game < ApplicationRecord
   scope :unfinished, -> { where(status: %w[pending in_progress]) }
   scope :finished, -> { where(status: %w[solved surrendered]) }
 
+  # Los crípticos que el jugador todavía puede jugar: activos y nunca jugados por él.
+  def self.available_cryptics(player)
+    Cryptic.active.where.not(id: player.games.select(:cryptic_id))
+  end
+
+  # Le asigna al azar un críptico disponible de esa dificultad.
+  # Devuelve la partida pendiente, o nil si no le queda ninguno.
+  def self.assign(player, difficulty)
+    cryptic = available_cryptics(player).where(difficulty: difficulty).order(Arel.sql("RANDOM()")).first
+    player.games.create!(cryptic: cryptic) if cryptic
+  end
+
   # Apretó Jugar: recién ahí arranca el reloj. Llamarlo de nuevo no lo reinicia.
   def start!(now = Time.current)
     return if started_at

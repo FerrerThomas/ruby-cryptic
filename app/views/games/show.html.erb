@@ -1,0 +1,6 @@
+<% content_for :title, "Partida · Rubípticos" %>
+<% cryptic = @game.cryptic %>
+
+<%= render layout: "games/card", locals: { eyebrow: "#{cryptic.difficulty.name} · #{cryptic.cryptic_type.name}" } do %>
+  <%= render "games/#{@game.status}", game: @game, cryptic: cryptic %>
+<% end %>

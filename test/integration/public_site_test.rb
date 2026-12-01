@@ -3,7 +3,7 @@ require "test_helper"
 # Layout y navegación del sitio público.
 class PublicSiteTest < ActionDispatch::IntegrationTest
   PAGES = {
-    "/" => "Jugar",
+    "/" => nil, # portada: ninguna sección marcada
     "/racha" => "Mi racha",
     "/tabla" => "Tabla de posiciones",
     "/como-se-juega" => "Cómo se juega"
@@ -21,7 +21,7 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
       get path
 
       assert_select "nav.site-nav" do
-        assert_select "a[href=?]", root_path, text: "Jugar"
+        assert_select "a[href=?]", play_path, text: "Jugar"
         assert_select "a[href=?]", streak_path, text: "Mi racha"
         assert_select "a[href=?]", leaderboard_path, text: "Tabla de posiciones"
         assert_select "a[href=?]", instructions_path, text: "Cómo se juega"
@@ -33,7 +33,11 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     PAGES.each do |path, label|
       get path
 
-      assert_select "nav.site-nav a.is-active[aria-current=page]", count: 1, text: label
+      if label
+        assert_select "nav.site-nav a.is-active[aria-current=page]", count: 1, text: label
+      else
+        assert_select "nav.site-nav a.is-active", count: 0
+      end
     end
   end
 

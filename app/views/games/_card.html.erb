@@ -1,0 +1,19 @@
+<%# Marco de gema para las pantallas del juego. Uso: render layout: "games/card", locals: { eyebrow: "Jugar" } do ... end %>
+<div class="d-flex justify-content-center py-4">
+  <div class="card-gem-frame w-100" style="max-width: 36rem;">
+    <section class="card-gem p-4 p-sm-5">
+      <span class="card-gem__corner card-gem__corner--tl"></span>
+      <span class="card-gem__corner card-gem__corner--tr"></span>
+      <span class="card-gem__corner card-gem__corner--bl"></span>
+      <span class="card-gem__corner card-gem__corner--br"></span>
+
+      <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+        <span class="gem-rule flex-grow-0" style="width: 1.5rem;"></span>
+        <span class="eyebrow"><%= eyebrow %></span>
+        <span class="gem-rule flex-grow-0" style="width: 1.5rem;"></span>
+      </div>
+
+      <%= yield %>
+    </section>
+  </div>
+</div>

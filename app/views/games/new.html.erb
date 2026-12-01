@@ -1,0 +1,34 @@
+<% content_for :title, "Jugar · Rubípticos" %>
+
+<%= render layout: "games/card", locals: { eyebrow: "Jugar" } do %>
+  <% if current_player %>
+    <h1 class="h3 text-center mb-1">Elegí una dificultad</h1>
+    <p class="brand-tagline small text-center mb-4">
+      Te toca un críptico al azar que todavía no jugaste. El reloj arranca recién cuando apretás Jugar.
+    </p>
+
+    <div class="d-grid gap-3">
+      <% @difficulties.each do |difficulty| %>
+        <% left = @available.fetch(difficulty.id, 0) %>
+        <%= button_to games_path, params: { difficulty: difficulty.key },
+              disabled: left.zero?,
+              class: "btn btn-gem w-100 py-3 d-flex justify-content-between align-items-center" do %>
+          <span class="fw-semibold"><%= difficulty.name %></span>
+          <span class="small">
+            <% if left.zero? %>
+              Ya jugaste todos
+            <% else %>
+              <%= pluralize(left, "críptico disponible", plural: "crípticos disponibles") %>
+            <% end %>
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <h1 class="h3 text-center mb-1">¿Cómo te llamás?</h1>
+    <p class="brand-tagline small text-center mb-0">
+      Para jugar, primero elegí un nombre.
+      <%# TODO: link a la pantalla de elegir nombre cuando exista (#9). %>
+    </p>
+  <% end %>
+<% end %>
