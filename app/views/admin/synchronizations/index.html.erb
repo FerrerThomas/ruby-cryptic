@@ -1,0 +1,65 @@
+<% content_for :title, "Sincronización" %>
+
+<div class="pb-3 mb-4 border-bottom d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <div class="eyebrow d-flex align-items-center gap-2"><span class="gem-diamond"></span> Catálogo</div>
+    <h1 class="mb-1">Sincronización</h1>
+    <p class="brand-tagline mb-0">
+      Trae el catálogo de
+      <span class="font-monospace small user-select-all"><%= @source_url %></span>
+      (<%= link_to "cambiar", edit_admin_settings_path %>).
+      Crea los crípticos nuevos, actualiza los que cambiaron y desactiva los que ya no vienen.
+    </p>
+  </div>
+  <%= render "sync_button" %>
+</div>
+
+<h2 class="h4 mb-3">Historial</h2>
+
+<% if @synchronizations.empty? %>
+  <div class="alert alert-light border">Todavía no se sincronizó nunca.</div>
+<% else %>
+  <div class="card-gem-frame">
+    <section class="card-gem p-0 overflow-x-auto">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col" class="ps-3">Fecha</th>
+            <th scope="col">Admin</th>
+            <th scope="col">Resultado</th>
+            <th scope="col">Versión</th>
+            <th scope="col" class="text-end">Creados</th>
+            <th scope="col" class="text-end">Actualizados</th>
+            <th scope="col" class="text-end">Desactivados</th>
+            <th scope="col" class="text-end">Rechazados</th>
+            <th scope="col" class="pe-3"><span class="visually-hidden">Informe</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @synchronizations.each do |synchronization| %>
+            <tr id="<%= dom_id(synchronization) %>">
+              <td class="ps-3 text-nowrap"><%= l(synchronization.created_at, format: :short) %></td>
+              <td class="small"><%= synchronization.user&.email_address || "Sistema (seeds o consola)" %></td>
+              <td><%= render "status", synchronization: synchronization %></td>
+              <td class="font-monospace small"><%= synchronization.version || "—" %></td>
+              <% if synchronization.success? %>
+                <% Synchronization::COUNTS.each do |count| %>
+                  <td class="text-end font-monospace"><%= synchronization.public_send(count) %></td>
+                <% end %>
+              <% else %>
+                <td colspan="4" class="text-center small text-secondary">
+                  <%= synchronization.failed? ? "No se modificó nada" : "Misma versión que la última" %>
+                </td>
+              <% end %>
+              <td class="pe-3 text-end"><%= link_to "Ver informe", admin_synchronization_path(synchronization), class: "text-nowrap" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <% if @total > @synchronizations.size %>
+    <p class="small text-secondary mt-2">Se muestran las últimas <%= @synchronizations.size %> de <%= @total %>.</p>
+  <% end %>
+<% end %>

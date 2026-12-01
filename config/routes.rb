@@ -18,6 +18,12 @@ Rails.application.routes.draw do
         patch :activate
       end
     end
+
+    # Sincronización del catálogo (solo admin):
+    #   GET  /admin/synchronizations      historial + botón «Sincronizar ahora»
+    #   POST /admin/synchronizations      sincroniza (llama a CrypticSynchronizer)
+    #   GET  /admin/synchronizations/:id  informe de una sincronización
+    resources :synchronizations, only: %i[ index show create ]
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
