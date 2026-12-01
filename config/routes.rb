@@ -24,6 +24,13 @@ Rails.application.routes.draw do
     #   POST /admin/synchronizations      sincroniza (llama a CrypticSynchronizer)
     #   GET  /admin/synchronizations/:id  informe de una sincronización
     resources :synchronizations, only: %i[ index show create ]
+
+    # Listado y detalle de crípticos (solo admin). Activar = POST, desactivar = DELETE:
+    #   POST   /admin/cryptics/:cryptic_id/activation
+    #   DELETE /admin/cryptics/:cryptic_id/activation
+    resources :cryptics, only: %i[ index show ] do
+      resource :activation, only: %i[ create destroy ], module: :cryptics
+    end
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

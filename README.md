@@ -120,6 +120,11 @@ Los admins gestionan los usuarios en **Usuarios** (`/admin/users`): alta, edici�
   - HTTP con `Net::HTTP` (librería estándar), timeout de 10 s. Cualquier error de red, HTTP o JSON se registra como `failed` y no toca la base. La importación corre en una transacción.
   - Un catálogo vacío se trata como error: si no, desactivaría todos los crípticos.
   - Un críptico existente que llega inválido se rechaza y conserva su versión anterior.
+  - **Desactivados**: la sincronización solo cambia `active` de los que ella misma desactivó (`deactivated_by_sync`). Si vuelven a la fuente, se reactivan. Los que desactivó un admin a mano siguen desactivados.
+  - En los tests, WebMock simula las respuestas HTTP. Hay una copia de los dos catálogos de la cátedra en `test/fixtures/files/`.
+  - **Pantalla de sincronización** (`/admin/synchronizations`, solo admins): botón «Sincronizar ahora», informe de cada sincronización e historial (las últimas 50).
+    - El botón (`POST`) llama al servicio y redirige al informe. Muestra los 4 contadores, los rechazados con id y motivo, o el error si falló.
+    - La sincronización corre dentro del pedido, así que puede tardar hasta 10 s. Mientras tanto, `data-turbo-submits-with` deshabilita el botón para que no se mande dos veces.
 - **Los seeds sincronizan con el mismo servicio.** `db/seeds.rb` crea los usuarios, los tipos, las dificultades y la configuración, y después llama a `CrypticSynchronizer.call`, igual que el botón del backend. Así `db:setup` deja los 42 crípticos listos para jugar.
   - Son idempotentes: correrlos de nuevo no duplica nada, y la sincronización informa «Sin cambios».
   - Si no hay conexión, el `db:setup` no se corta: carga todo lo demás, registra la sincronización fallida y avisa que hay que reintentar con `bin/rails db:seed` o con «Sincronizar ahora».
@@ -128,11 +133,14 @@ Los admins gestionan los usuarios en **Usuarios** (`/admin/users`): alta, edici�
     - `Ana_Cripto` tiene una racha larga y `Troll99` está bloqueado, para probar que no sale en el ranking.
     - Los puntos los calcula `ScoreCalculator`.
     - Los «azares» usan `Random.new` con semilla fija, así que `db:setup` genera siempre los mismos datos.
-  - **Desactivados**: la sincronización solo cambia `active` de los que ella misma desactivó (`deactivated_by_sync`). Si vuelven a la fuente, se reactivan. Los que desactivó un admin a mano siguen desactivados.
-  - En los tests, WebMock simula las respuestas HTTP. Hay una copia de los dos catálogos de la cátedra en `test/fixtures/files/`.
-  - **Pantalla de sincronización** (`/admin/synchronizations`, solo admins): botón «Sincronizar ahora», informe de cada sincronización e historial (las últimas 50).
-    - El botón (`POST`) llama al servicio y redirige al informe. Muestra los 4 contadores, los rechazados con id y motivo, o el error si falló.
-    - La sincronización corre dentro del pedido, así que puede tardar hasta 10 s. Mientras tanto, `data-turbo-submits-with` deshabilita el botón para que no se mande dos veces.
+- **Crípticos en el backend** (`/admin/cryptics`, solo admins): listado con filtros por dificultad, tipo, estado y origen, y detalle de cada críptico. No se crean ni se editan a mano: vienen de la fuente.
+  - Los filtros viajan en la URL (`?status=inactive&difficulty_id=2`) y los aplica `Cryptic.filter_by`, que ignora los vacíos y los valores desconocidos.
+  - Activar y desactivar es un recurso anidado, `resource :activation` (`POST` activa y `DELETE` desactiva), en vez de una acción `toggle`. `cryptic.activate!` y `cryptic.deactivate!` borran la marca `deactivated_by_sync`: desde ese momento es una decisión del admin.
+  - **Estadísticas** con `CrypticStats.for(ids)`: una sola consulta agrupada (`GROUP BY cryptic_id`) para toda la tabla.
+    - *Veces jugado* cuenta las partidas en las que apretaron Jugar, sin las `pending`.
+    - *% resuelto* es resueltas sobre terminadas (las que están en curso no cuentan).
+    - *Tiempo promedio* es solo el de las resueltas.
+    - Sin datos se muestra «—», no 0.
 
 ## Guía de estilos
 
