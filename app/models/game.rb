@@ -66,6 +66,16 @@ class Game < ApplicationRecord
     MAX_HINTS - hints_used
   end
 
+  # ¿Se jugó como críptico del día? (#28) Cuenta el día en que apretó Jugar,
+  # en hora de Argentina. Al resolver, pasarlo al ScoreCalculator para que valga el doble:
+  #
+  #   ScoreCalculator.call(..., daily: game.daily?)
+  def daily?
+    return false unless started_at
+
+    DailyCryptic.daily?(cryptic, started_at.to_date)
+  end
+
   private
     def solved_after_started
       return unless solved_at && started_at && solved_at < started_at
