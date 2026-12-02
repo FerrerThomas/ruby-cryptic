@@ -1,0 +1,40 @@
+<% content_for :title, "Tu jugador · Rubípticos" %>
+
+<%= render "shared/page_header", title: "Tu jugador" %>
+
+<div class="player-layout">
+  <div class="card-gem-frame">
+    <section class="card-gem player-card" aria-labelledby="change-name-title">
+      <span class="card-gem__corner card-gem__corner--tl"></span>
+      <span class="card-gem__corner card-gem__corner--tr"></span>
+      <span class="card-gem__corner card-gem__corner--bl"></span>
+      <span class="card-gem__corner card-gem__corner--br"></span>
+
+      <h2 id="change-name-title" class="player-card__title">Cambiar el nombre</h2>
+      <p class="player-card__lead">Podés cambiarlo cuando quieras. Tus puntos, partidas y racha son tuyos, no del nombre: no se pierde nada.</p>
+      <%= render "form", player: @player %>
+    </section>
+  </div>
+
+  <%# El aviso tiene que ser claro ANTES de apretar (lo pide el enunciado): lo primero
+      que se lee es que no se puede deshacer, queda a la vista (no en un menú) y además
+      el botón pide confirmación (data-turbo-confirm). %>
+  <section class="player-danger" aria-labelledby="start-over-title">
+    <h2 id="start-over-title" class="player-danger__title">
+      <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Empezar como otro jugador
+    </h2>
+    <p class="player-danger__warning">
+      <strong>No se puede deshacer:</strong> no vas a poder volver a jugar como <%= current_player.name %>.
+    </p>
+    <p>Este navegador se olvida de <strong><%= current_player.name %></strong> y empezás de cero con un jugador nuevo. Sus partidas quedan guardadas y siguen contando en la tabla de posiciones, y su nombre queda ocupado: no lo vas a poder volver a elegir.</p>
+
+    <div class="player-danger__action">
+      <%= button_to player_session_path, method: :delete, class: "player-danger__button",
+            form: { data: { turbo_confirm: "¿Seguro? No vas a poder volver a jugar como #{current_player.name}." } } do %>
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+        <span>Empezar de cero</span>
+      <% end %>
+      <p class="player-danger__confirm">Antes de hacerlo te pedimos que lo confirmes.</p>
+    </div>
+  </section>
+</div>

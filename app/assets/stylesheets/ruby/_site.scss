@@ -181,6 +181,7 @@ $site-header-height: 4.25rem;
 // Botón de tema: un cuadradito tallado con borde fino.
 .site-theme-toggle {
   @include faceted-box(6px, var(--site-line), var(--site-surface));
+  flex-shrink: 0; // con un nombre largo en el encabezado, el que se achica es el nombre, no el botón
   align-self: center;
   display: inline-flex;
   align-items: center;
@@ -278,6 +279,382 @@ $site-header-height: 4.25rem;
   @include chamfer(7px);
   border: 0;
   box-shadow: inset 3px 0 0 currentColor;
+
+  // La × de cerrar. Bootstrap le pone al foco un anillo por fuera (box-shadow), pero el
+  // chaflán de la caja recorta todo lo que sobresale y del anillo quedaba solo una línea
+  // suelta a la izquierda. Con el mouse no hace falta; con el teclado (focus-visible) el
+  // foco se dibuja adentro del botón, donde el recorte no llega.
+  .btn-close:focus {
+    box-shadow: none;
+  }
+
+  .btn-close:focus-visible {
+    outline: 2px solid var(--site-accent-strong);
+    outline-offset: -.6rem;
+  }
+}
+
+// Borde de las casillas vacías del nombre (players/_form).
+:root {
+  --player-tile-line: #{$ruby-300};
+}
+
+[data-bs-theme="dark"] {
+  --player-tile-line: #{$night-line}; // el rubí claro encandila sobre la noche
+}
+
+// --- Quién está jugando (en el encabezado, al lado del botón de tema) ---
+// El renglón de "Nombre: ______" de los crucigramas del diario: una etiqueta en mono
+// y el nombre en serif itálica sobre una línea. Sin nombre la línea es punteada (falta
+// completarla); con nombre es lisa, como una firma. Un nombre largo se corta con "…".
+.site-player {
+  align-self: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: .6rem;
+  min-width: 0; // entre 992 y 1200px el menú ocupa casi todo: el nombre se achica en vez de empujar el botón de tema afuera
+  max-width: 15rem;
+  text-decoration: none;
+
+  &__label {
+    flex-shrink: 0;
+    font-family: $font-family-monospace;
+    font-size: .625rem;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--site-accent);
+  }
+
+  &__line {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    min-width: 0;
+    padding: 0 .15rem .3rem;
+    border-bottom: 1px solid var(--site-line);
+    font-family: $font-serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    line-height: 1;
+    color: var(--site-ink);
+    transition: border-color .15s ease;
+
+    .bi {
+      flex-shrink: 0;
+      font-size: .85rem;
+      font-style: normal;
+      color: var(--site-accent);
+    }
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover .site-player__line,
+  &[aria-current="page"] .site-player__line {
+    border-bottom-color: var(--site-accent-strong);
+  }
+
+  // Sin nombre: el renglón punteado, para completar.
+  &--new .site-player__line {
+    justify-content: space-between;
+    min-width: 8rem;
+    border-bottom: 1.5px dashed var(--site-accent-strong);
+    color: var(--site-muted);
+  }
+
+  &--new:hover .site-player__line {
+    border-bottom-style: solid;
+  }
+}
+
+// Entre 992 y 1200px el menú de arriba ocupa casi todo el ancho: la etiqueta deja de
+// ocupar lugar (sigue para los lectores de pantalla) y el nombre tiene más espacio.
+@include media-breakpoint-only(lg) {
+  .site-player__label {
+    @include visually-hidden;
+  }
+}
+
+// En el celular el encabezado es angosto: logo, jugador y tema. El nombre se achica
+// (y se corta con "…") antes que empujar el botón de tema fuera de la pantalla.
+@include media-breakpoint-down(sm) {
+  .site-header__bar {
+    gap: .75rem;
+  }
+
+  .site-brand {
+    flex-shrink: 0;
+  }
+
+  .site-player {
+    max-width: none;
+  }
+}
+
+// Celulares muy angostos: queda solo la gema del logo. El texto sigue ahí para los
+// lectores de pantalla (visually-hidden de Bootstrap), solo deja de ocupar lugar.
+@media (max-width: 419.98px) {
+  .site-brand .brand-title {
+    @include visually-hidden;
+  }
+}
+
+// --- Pantallas del jugador (elegir nombre / tu jugador) ---
+// Formulario a la izquierda y la nota (o el aviso de empezar de cero) a la derecha;
+// en pantallas chicas, uno abajo del otro.
+.player-layout {
+  display: grid;
+  gap: 2rem;
+  max-width: 62rem;
+
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+}
+
+.player-card {
+  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 5vw, 2.5rem);
+
+  &__title {
+    margin-bottom: .5rem;
+    font-size: 1.5rem;
+  }
+
+  // Serif editorial, como el texto de bienvenida de la portada.
+  &__lead {
+    max-width: 34rem;
+    margin-bottom: 1.75rem;
+    color: var(--site-muted);
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+}
+
+// El nombre como la respuesta de un críptico: casillas talladas y la enumeración.
+// container-type: el tamaño de las casillas sale del ancho de la tarjeta (cqi).
+// Las casillas (display: contents) y la enumeración van en el mismo renglón: si un
+// nombre largo no entra, sigue abajo y la enumeración queda al final, pegada.
+.player-nameplate {
+  --tile-gap: .25rem;
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tile-gap);
+  min-height: 2.6rem; // que el formulario no salte cuando las casillas se achican
+  margin-bottom: 1.75rem;
+
+  .enumeration {
+    margin-left: .5rem;
+    font-size: 1rem;
+  }
+}
+
+.player-tiles {
+  // Cada casilla mide lo justo para que el nombre entre en un renglón (descontando
+  // la enumeración), entre 1.4rem y 2.6rem. --tiles lo pone el formulario: la
+  // cantidad de casillas, y medio lugar por cada hueco entre palabras. Más chicas
+  // no se leen: un nombre muy largo pasa al renglón de abajo, como en un crucigrama.
+  --tile: clamp(1.4rem, (100cqi - 5rem - (var(--tiles, 3) + 1) * var(--tile-gap)) / var(--tiles, 3), 2.6rem);
+  display: contents;
+
+  // Vacía: solo el borde fino (es una letra que falta para el mínimo).
+  &__tile {
+    @include faceted-box(5px, var(--player-tile-line), var(--site-surface));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tile);
+    height: var(--tile);
+    color: #fff;
+    font-family: $font-display;
+    font-size: calc(var(--tile) * .5);
+    font-weight: 700;
+    line-height: 1;
+
+    // Con letra: el mismo rubí que la respuesta del críptico de la portada.
+    // La animación es la de esas casillas (tile-in) y solo le toca a la letra
+    // recién escrita: el controlador no vuelve a crear las demás.
+    &.is-filled {
+      animation: tile-in .25s ease-out backwards;
+
+      &::after {
+        background: linear-gradient(135deg, $ruby-600, $ruby-700, $ruby-900);
+      }
+    }
+  }
+
+  // Hueco entre palabras ("Ñandú Veloz"), como en una grilla de crucigrama.
+  &__gap {
+    width: calc(var(--tile) * .5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-tiles__tile.is-filled {
+    animation: none;
+  }
+}
+
+// En un celular angosto "GUARDAR EL NOMBRE" no entra en un renglón: el botón
+// ocupa todo el ancho (más fácil con el pulgar) y se aprieta un poco el espaciado.
+@media (max-width: 419.98px) {
+  .player-form .btn-gem {
+    justify-content: center;
+    width: 100%;
+    letter-spacing: .1em;
+  }
+}
+
+// El error lleva ícono y va en negrita: no depende solo del rojo.
+.player-form__error {
+  gap: .35rem;
+  font-weight: 600;
+
+  .form-control.is-invalid ~ & {
+    display: flex;
+  }
+
+  .bi {
+    flex-shrink: 0;
+  }
+}
+
+// Cómo te recordamos: una línea fina con un rombito donde arranca, igual que el
+// encabezado de la página. Arriba en el celular; a la izquierda en escritorio,
+// donde la nota queda al costado de la tarjeta.
+.player-note {
+  position: relative;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--site-hairline);
+  color: var(--site-muted);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    background: var(--site-accent-strong);
+    transform: rotate(45deg);
+  }
+
+  @include media-breakpoint-up(lg) {
+    margin-top: 1.25rem;
+    padding: 0 0 .25rem 1.75rem;
+    border-top: 0;
+    border-left: 1px solid var(--site-hairline);
+
+    &::before {
+      top: 0;
+      left: -4px;
+    }
+  }
+
+  // Cada renglón: a qué se refiere (serif itálica, rubí) y qué pasa.
+  &__list {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+
+    dt {
+      margin-bottom: .1rem;
+      color: var(--site-accent);
+      font-family: $font-serif;
+      font-size: 1.125rem;
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    dd {
+      margin: 0;
+      text-wrap: pretty; // sin una palabra sola en el último renglón
+    }
+  }
+}
+
+// Aviso de "empezar de cero": hundido y con borde rubí. Lo primero que se lee
+// es que no se puede deshacer (con una franja, no solo con color), y la acción
+// queda separada abajo, con un botón tallado de borde fino que no compite con
+// el botón principal del formulario.
+.player-danger {
+  @include faceted-box(10px, var(--site-accent-strong), var(--site-surface-sunk));
+  padding: 1.5rem 1.5rem 1.75rem;
+  color: var(--site-muted);
+  text-wrap: pretty;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 1rem;
+    color: var(--site-accent);
+    font-size: 1.25rem;
+  }
+
+  &__warning {
+    padding: .1rem 0 .1rem .9rem;
+    border-left: 3px solid var(--site-accent-strong);
+    color: var(--site-ink);
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    line-height: 1.45;
+
+    strong {
+      color: var(--site-accent);
+    }
+  }
+
+  &__action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--site-line);
+
+    form {
+      margin: 0;
+    }
+  }
+
+  &__button {
+    @include faceted-box(7px, var(--site-accent-strong), var(--site-surface));
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem 1.1rem;
+    border: 0;
+    color: var(--site-accent);
+    font-weight: 700;
+    background: none;
+
+    // Al pasar el mouse se llena de rubí: deja claro que es la acción.
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+
+      &::after {
+        background: $ruby-700;
+      }
+    }
+  }
+
+  &__confirm {
+    margin: 0;
+    font-size: .875rem;
+  }
 }
 
 // --- Encabezado de página: el título con su enumeración, como un críptico ---
@@ -641,7 +1018,8 @@ $site-header-height: 4.25rem;
   }
 
   // El rubí de los botones con borde casi no se lee sobre el fondo oscuro.
-  .btn-outline-primary {
+  .btn-outline-primary,
+  .btn-outline-danger {
     --bs-btn-color: #{$ruby-300};
     --bs-btn-border-color: #{$ruby-500};
     --bs-btn-hover-color: #fff;

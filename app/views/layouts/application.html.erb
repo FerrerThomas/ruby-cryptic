@@ -26,6 +26,24 @@
           <%= site_nav_link "Cómo se juega", instructions_path, icon: "question-circle" %>
         </nav>
 
+        <%# Quién está jugando: lleva a «Tu jugador» (cambiar el nombre o empezar como otro).
+            Es el renglón de «Nombre: ______» de los crucigramas: punteado si todavía no
+            eligió nombre, y con el nombre escrito encima, como una firma, si ya eligió. %>
+        <% if current_player %>
+          <%= link_to edit_player_path, class: "site-player", aria: { current: ("page" if current_page?(edit_player_path)) } do %>
+            <span class="site-player__label">Jugador</span>
+            <span class="site-player__line"><span class="site-player__name"><%= current_player.name %></span></span>
+          <% end %>
+        <% else %>
+          <%= link_to new_player_path, class: "site-player site-player--new" do %>
+            <span class="site-player__label">Nombre</span>
+            <span class="site-player__line">
+              <span class="site-player__name">Elegí el tuyo</span>
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </span>
+          <% end %>
+        <% end %>
+
         <%# Etiqueta fija y aria-pressed para el estado (patrón WAI-ARIA de botón que se activa).
             Los dos íconos están en el HTML y el CSS muestra el del tema actual, sin esperar al JS. %>
         <button type="button" class="site-theme-toggle"

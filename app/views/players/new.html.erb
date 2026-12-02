@@ -1,0 +1,38 @@
+<% content_for :title, "Elegí tu nombre · Rubípticos" %>
+
+<%= render "shared/page_header", title: "Elegí tu nombre" %>
+
+<div class="player-layout">
+  <div class="card-gem-frame">
+    <section class="card-gem player-card">
+      <span class="card-gem__corner card-gem__corner--tl"></span>
+      <span class="card-gem__corner card-gem__corner--tr"></span>
+      <span class="card-gem__corner card-gem__corner--bl"></span>
+      <span class="card-gem__corner card-gem__corner--br"></span>
+
+      <p class="player-card__lead">No hace falta cuenta ni contraseña: con un nombre alcanza para empezar a sumar puntos.</p>
+      <%= render "form", player: @player %>
+    </section>
+  </div>
+
+  <%# Dónde queda cada cosa, en tres renglones: qué guarda el navegador, qué guarda
+      el servidor y qué pasa si se borran las cookies. Una lista de definiciones,
+      como la explicación del críptico de la portada. %>
+  <aside class="player-note" aria-labelledby="player-note-title">
+    <h2 id="player-note-title" class="eyebrow mb-3">Cómo te recordamos</h2>
+    <dl class="player-note__list">
+      <div>
+        <dt>Este navegador</dt>
+        <dd>guarda un código que dice quién sos.</dd>
+      </div>
+      <div>
+        <dt>El servidor</dt>
+        <dd>guarda tus puntos, partidas y racha.</dd>
+      </div>
+      <div>
+        <dt>Si borrás las cookies</dt>
+        <dd>perdés el acceso a tu jugador y empezás de cero.</dd>
+      </div>
+    </dl>
+  </aside>
+</div>
