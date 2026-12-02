@@ -24,11 +24,23 @@ class Player < ApplicationRecord
                    format: { without: /[[:cntrl:]]/, message: "no puede tener saltos de línea ni caracteres especiales" }
   validate :name_not_taken
   validates :blocked, inclusion: { in: [ true, false ] }
+  # Racha (la actualiza StreakTracker). Las mismas reglas que los CHECK de la base.
+  validates :streak_days, :best_streak_days, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validate :streak_consistent
 
   # La copia en minúsculas se calcula al guardar. Es before_save y no before_validation
   # porque save(validate: false) y update_attribute no validan, pero sí guardan: así la
   # copia nunca queda desactualizada y el índice único siempre protege.
   before_save :set_normalized_name
+
+  # Agrega la columna current_streak_days: la racha actual calculada en SQL, con la misma
+  # regla que #current_streak (viva si resolvió hoy o ayer). Para ordenar en la tabla de
+  # posiciones y en el backend: streak_days solo, guardado, puede ser una racha ya cortada.
+  scope :with_current_streak, ->(today = Date.current) {
+    select(arel_table[Arel.star], Arel.sql(sanitize_sql_array([
+      "CASE WHEN players.last_played_on >= ? THEN players.streak_days ELSE 0 END AS current_streak_days", today.yesterday
+    ])))
+  }
 
   # Los bloqueados no aparecen en la tabla de posiciones.
   scope :unblocked, -> { where(blocked: false) }
@@ -75,6 +87,30 @@ class Player < ApplicationRecord
     false
   end
 
+  # La racha que se ve hoy. La guardada sigue viva si resolvió un críptico hoy o ayer
+  # (todavía está a tiempo de seguirla); si pasó un día entero sin resolver, se perdió.
+  def current_streak(today = Date.current)
+    last_played_on && last_played_on >= today.yesterday ? streak_days : 0
+  end
+
+  def played_today?(today = Date.current)
+    last_played_on == today
+  end
+
+  # Los días (hora Argentina) en que resolvió al menos un críptico, desde `since`.
+  def solved_days(since: nil)
+    scope = games.solved
+    scope = scope.where(solved_at: since.beginning_of_day..) if since
+    scope.pluck(:solved_at).map(&:to_date).to_set
+  end
+
+  # Sus últimas partidas terminadas, la más reciente primero, con el mismo criterio que
+  # Game#played_on (en SQL, para ordenar). id desc desempata dos del mismo momento.
+  def recent_finished_games(limit = 10)
+    games.finished.includes(:cryptic)
+         .order(Arel.sql("COALESCE(games.solved_at, games.started_at) DESC"), id: :desc).limit(limit)
+  end
+
   def to_s = name
 
   private
@@ -97,5 +133,14 @@ class Player < ApplicationRecord
       else
         errors.add(:name, :taken, message: "ya está en uso. Probá con «#{self.class.suggest_name(name, except: id)}»")
       end
+    end
+
+    # Nunca jugó: racha 0 y sin fecha. Jugó: racha de al menos 1 y con fecha.
+    # La mejor racha nunca puede ser menor que la actual.
+    def streak_consistent
+      if last_played_on.nil? != streak_days.to_i.zero?
+        errors.add(:streak_days, "tiene que ser 0 si nunca resolvió un críptico, y al menos 1 si resolvió")
+      end
+      errors.add(:best_streak_days, "no puede ser menor que la racha actual") if best_streak_days.to_i < streak_days.to_i
     end
 end
