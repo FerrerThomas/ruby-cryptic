@@ -63,6 +63,12 @@ class ScoreCalculator
   end
 
   def streak_factor
+    self.class.streak_factor_for(streak_days)
+  end
+
+  # Cada día de racha suma 0,05, hasta 1,5. Público para mostrar en «Mi racha» cuánto
+  # vale la racha hoy, sin repetir la cuenta.
+  def self.streak_factor_for(streak_days)
     [ 1 + STREAK_BONUS_PER_DAY * streak_days, MAX_STREAK_FACTOR ].min
   end
 
