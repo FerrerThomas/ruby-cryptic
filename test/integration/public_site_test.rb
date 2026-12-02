@@ -2,9 +2,10 @@ require "test_helper"
 
 # Layout y navegación del sitio público.
 class PublicSiteTest < ActionDispatch::IntegrationTest
+  # Las que se ven sin haber elegido nombre. Jugar y Mi racha piden jugador: se prueban
+  # en games_controller_test y streaks_page_test.
   PAGES = {
     "/" => nil, # portada: ninguna sección marcada
-    "/racha" => "Mi racha",
     "/tabla" => "Tabla de posiciones",
     "/como-se-juega" => "Cómo se juega"
   }.freeze
