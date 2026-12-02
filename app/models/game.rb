@@ -6,6 +6,7 @@
 #   game.elapsed_seconds                          # => 42.0 (sigue corriendo)
 #   game.attempts_left                            # => 5
 #   game.submit_answer!("Mate")                   # => :solved (o :wrong, :out_of_attempts)
+#   game.surrender!                               # => true: se rindió, 0 puntos
 #
 # Estados:
 #   pending      asignado, todavía no apretó Jugar (no ve el enunciado)
@@ -86,6 +87,17 @@ class Game < ApplicationRecord
         save!
         :wrong
       end
+    end
+  end
+
+  # Botón Rendirse (#15): revela la respuesta y la explicación y suma 0 puntos.
+  # Solo mientras está en curso: sin apretar Jugar todavía no vio el críptico, y una
+  # terminada ya terminó. Devuelve si se rindió. La racha no cambia (solo cuenta acertar).
+  def surrender!
+    with_lock do
+      return false unless in_progress?
+
+      update!(status: :surrendered, points: ScoreCalculator::SURRENDER_POINTS)
     end
   end
 

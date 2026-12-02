@@ -254,6 +254,70 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Primero apretá Jugar.", flash[:alert]
   end
 
+  # --- Rendirse (#15) ---
+
+  test "en curso está el botón Rendirse, con confirmación" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    game.start!
+    sign_in_player(@player)
+
+    get game_path(game)
+
+    assert_select "form[action=?][data-turbo-confirm]", surrender_game_path(game) do
+      assert_select "button", text: /Rendirse/
+    end
+  end
+
+  test "pendiente no muestra el botón Rendirse" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    sign_in_player(@player)
+
+    get game_path(game)
+
+    assert_select "form[action=?]", surrender_game_path(game), count: 0
+  end
+
+  test "rendirse revela la respuesta y la explicación y suma 0 puntos" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    game.start!
+    sign_in_player(@player)
+
+    patch surrender_game_path(game)
+
+    assert_redirected_to game_path(game)
+    assert game.reload.surrendered?
+    assert_equal 0, game.points
+
+    follow_redirect!
+    assert_match "Te rendiste", response.body
+    assert_match cryptics(:mate).answer, response.body
+    assert_match "esconde MATE", response.body
+  end
+
+  test "no se puede rendir en una partida sin empezar ni en la de otro jugador" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    sign_in_player(@player)
+
+    patch surrender_game_path(game)
+    assert game.reload.pending?
+
+    patch surrender_game_path(games(:pedrito_mate))
+    assert_response :not_found
+    assert games(:pedrito_mate).reload.pending?
+  end
+
+  test "después de rendirse, /jugar deja elegir otra dificultad" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    game.start!
+    sign_in_player(@player)
+
+    patch surrender_game_path(game)
+    get play_path
+
+    assert_response :success
+    assert_match "Fácil", response.body
+  end
+
   # --- Menú ---
 
   test "«Jugar» queda marcado en /jugar y en la partida" do

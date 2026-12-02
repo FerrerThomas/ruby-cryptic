@@ -451,3 +451,46 @@
     gap: 1rem 1.5rem;
   }
 }
+
+// --- Rendirse (#15) ---
+// Acción secundaria: texto subrayado como .site-link, en un tono apagado para que
+// no compita con «Responder». Se lee como un link pero es un botón (button_to).
+.game-surrender {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .75rem;
+  margin-top: 1.25rem;
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--site-muted);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--site-line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .3em;
+    transition: color .15s ease, text-decoration-color .15s ease;
+
+    &:hover {
+      color: var(--site-accent);
+      text-decoration-color: currentColor;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--site-accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+  }
+
+  &__note {
+    color: var(--site-muted);
+    font-size: .875rem;
+  }
+}
