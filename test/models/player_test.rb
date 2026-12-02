@@ -130,4 +130,35 @@ class PlayerTest < ActiveSupport::TestCase
       Player.where(id: players(:pedrito).id).update_all("name = ' Pedrito'")
     end
   end
+
+  test "save_with_unique_name convierte el choque del índice único en un error de validación" do
+    # Simula la carrera: la validación no ve al otro jugador (como si se hubiera
+    # creado un instante después), pero la base sí lo frena con el índice único.
+    player = Player.new(name: "PEDRITO")
+    player.define_singleton_method(:name_not_taken) { }
+
+    assert_not player.save_with_unique_name
+    assert player.errors.of_kind?(:name, :taken)
+    assert_includes player.errors[:name].first, "PEDRITO_2"
+    assert player.new_record?
+  end
+
+  test "saca también los espacios invisibles de los bordes" do
+    player = Player.new(name: "\u00A0Pedrito\u2003")
+
+    assert_equal "Pedrito", player.name
+    assert_not player.valid?, "es el mismo nombre que Pedrito"
+    assert player.errors.of_kind?(:name, :taken)
+  end
+
+  test "una tilde compuesta (u + ´) cuenta como la misma letra" do
+    assert_not Player.new(name: "N\u0303andu\u0301").valid?, "es el mismo nombre que Ñandú"
+  end
+
+  test "no acepta saltos de línea ni caracteres de control en el nombre" do
+    player = Player.new(name: "Pe\ndro")
+
+    assert_not player.valid?
+    assert player.errors.of_kind?(:name, :invalid)
+  end
 end

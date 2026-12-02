@@ -12,6 +12,14 @@ class FlashPartialTest < ActionView::TestCase
     assert_select ".alert-danger[role=alert]", text: "Ojo."
   end
 
+  test "cada mensaje tiene un botón para cerrarlo" do
+    flash[:notice] = "Listo."
+    flash[:alert] = "Ojo."
+    render partial: "shared/flash"
+
+    assert_select ".alert.alert-dismissible button.btn-close[data-bs-dismiss=alert][aria-label]", count: 2
+  end
+
   test "sin flash no muestra nada" do
     render partial: "shared/flash"
 
