@@ -8,10 +8,12 @@
         Sin h(), simple_format sanitizaría: sacaría los scripts pero dejaría pasar <b>, <a>... %>
     <div class="home__welcome site-welcome"><%= simple_format(h(@welcome_text)) %></div>
 
+    <%# Jugar es lo principal: si no eligió nombre, /jugar lo manda a elegirlo y después vuelve. %>
     <div class="home__actions">
-      <%= link_to instructions_path, class: "btn btn-gem px-4 py-2" do %>
-        <i class="bi bi-question-circle me-1" aria-hidden="true"></i> Cómo se juega
+      <%= link_to play_path, class: "btn btn-gem px-4 py-2" do %>
+        <i class="bi bi-play-fill me-1" aria-hidden="true"></i> Jugar
       <% end %>
+      <%= link_to "Cómo se juega", instructions_path, class: "site-link" %>
       <%= link_to "Ver la tabla de posiciones", leaderboard_path, class: "site-link" %>
     </div>
   </section>
@@ -60,8 +62,4 @@
       </div>
     </div>
   </aside>
-
-  <div class="home__next">
-    <%= render "shared/coming_soon", message: "Muy pronto vas a poder elegir una dificultad y empezar a jugar." %>
-  </div>
 </div>

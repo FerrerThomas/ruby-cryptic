@@ -1524,8 +1524,8 @@ $howto-sections: que-es, partes, paso-a-paso, tipos, partida, pistas, puntaje, r
 }
 
 // --- Portada ---
-// Escritorio: bienvenida a la izquierda, críptico de muestra a la derecha y
-// el lugar de la dificultad abajo a todo el ancho. Celular: todo en columna.
+// Escritorio: bienvenida a la izquierda y críptico de muestra a la derecha.
+// Celular: todo en columna.
 .home {
   display: grid;
   gap: 2.5rem;
@@ -1535,10 +1535,6 @@ $howto-sections: que-es, partes, paso-a-paso, tipos, partida, pistas, puntaje, r
     column-gap: clamp(3rem, 6vw, 6rem);
     row-gap: 4rem;
     align-items: start; // al abrir la solución, la tarjeta crece hacia abajo sin mover la bienvenida
-
-    &__next {
-      grid-column: 1 / -1;
-    }
   }
 
   &__title {
@@ -1567,9 +1563,6 @@ $howto-sections: que-es, partes, paso-a-paso, tipos, partida, pistas, puntaje, r
     margin-top: 2rem;
   }
 
-  &__next .coming-soon {
-    max-width: none;
-  }
 }
 
 .site-welcome p:last-child {

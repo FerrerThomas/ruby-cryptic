@@ -174,4 +174,15 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?][aria-invalid=true][aria-describedby~=player_name_error]", "player[name]"
     assert_select "#player_name_error", text: /demasiado corto/
   end
+
+  test "empezar de cero funciona aunque el nombre guardado ya no pase las validaciones" do
+    player = Player.create!(name: "Viejito")
+    Player.where(id: player.id).update_all("name = 'Pedrito' || char(160), normalized_name = 'pedrito' || char(160)")
+    sign_in_player player.reload
+
+    delete player_session_path
+
+    assert_redirected_to new_player_path
+    assert_not_equal player.token, player.reload.token
+  end
 end
