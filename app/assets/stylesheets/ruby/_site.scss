@@ -733,6 +733,796 @@ $site-header-height: 4.25rem;
   }
 }
 
+// --- Cómo se juega ---
+// Un manual para leer de corrido: renglones de unos 70 caracteres y el sumario fijo al
+// costado en escritorio. Hay una sola pieza llamativa, la lámina de anatomía del críptico
+// en «Qué es»; el resto reusa piezas del sitio (casillas talladas, rombitos, filetes) sin
+// colores nuevos, todo con las variables --site-* para que el tema oscuro ande solo.
+// Las partes se marcan igual que en el críptico de la portada: definición subrayada,
+// indicador punteado y material resaltado.
+$howto-measure: 40rem; // largo de renglón cómodo para el texto corrido
+$howto-tile-gradient: linear-gradient(135deg, $ruby-600, $ruby-700, $ruby-900); // el de las casillas de la portada
+$howto-sections: que-es, partes, paso-a-paso, tipos, partida, pistas, puntaje, racha;
+
+.howto {
+  display: grid;
+  // minmax(0, 1fr): sin esto la columna se estira al ancho de la tabla más ancha y la
+  // página entera se desborda en el celular (las tablas ya tienen su propio scroll).
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: 12.5rem minmax(0, 46rem);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+}
+
+// Sumario: una línea fina con un rombito donde arranca, como la nota de «Elegí tu nombre».
+// Los números salen de un contador de CSS: así no hay que escribirlos ni mantenerlos.
+.howto-index {
+  position: relative;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--site-hairline);
+  counter-reset: howto-index;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -4px;
+    width: 7px;
+    height: 7px;
+    background: var(--site-accent-strong);
+    transform: rotate(45deg);
+  }
+
+  &__title {
+    margin-bottom: .6rem;
+    line-height: 1;
+  }
+
+  // En el celular, dos columnas: el sumario entero entra en cuatro renglones.
+  ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    counter-increment: howto-index;
+  }
+
+  a {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: .55rem;
+    padding: .3rem 0;
+    color: var(--site-muted);
+    font-size: .9rem;
+    line-height: 1.35;
+    text-decoration: none;
+
+    &::before {
+      content: counter(howto-index);
+      flex: 0 0 .6rem;
+      color: var(--site-accent);
+      font-family: $font-serif;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--site-ink);
+      text-decoration: underline;
+      text-decoration-color: var(--site-line);
+      text-underline-offset: .25em;
+    }
+  }
+
+  @include media-breakpoint-up(lg) {
+    position: sticky;
+    top: calc(#{$site-header-height} + 1.75rem);
+
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+// La sección a la que se llegó desde el sumario queda marcada en él: en negrita (no solo
+// por color) y con un tramo rubí sobre la línea. :target cambia con cada link, sin JS.
+@each $id in $howto-sections {
+  .howto:has(##{$id}:target) .howto-index a[href="##{$id}"] {
+    color: var(--site-ink);
+    font-weight: 600;
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  @each $id in $howto-sections {
+    .howto:has(##{$id}:target) .howto-index a[href="##{$id}"]::after {
+      content: "";
+      position: absolute;
+      top: .3rem;
+      bottom: .3rem;
+      left: calc(-1.25rem - 1px);
+      width: 2px;
+      background: var(--site-accent-strong);
+    }
+  }
+}
+
+.howto-section {
+  padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  border-bottom: 1px solid var(--site-hairline);
+  scroll-margin-top: calc(#{$site-header-height} + 1.25rem); // que el encabezado fijo no tape el título al usar el sumario
+
+  &:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
+  > p {
+    max-width: $howto-measure;
+    text-wrap: pretty; // sin una palabra sola en el último renglón
+  }
+
+  // La primera frase de la página va en serif, como el texto de bienvenida de la portada.
+  &:first-child > p:first-of-type {
+    color: var(--site-ink);
+    font-family: $font-serif;
+    font-size: 1.25rem;
+    line-height: 1.55;
+  }
+
+  &__title {
+    margin-bottom: 1.1rem;
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -.005em;
+
+    // Más chica que la del título de la página: acompaña, no compite.
+    .enumeration {
+      margin-left: .15em;
+      font-size: .42em;
+      vertical-align: .25em;
+    }
+  }
+}
+
+.howto-subtitle {
+  margin: 2.25rem 0 .6rem;
+  font-size: 1.3rem;
+
+  &__number {
+    color: var(--site-accent);
+    font-style: italic;
+  }
+}
+
+// Marcas de las partes (las mismas tres de la portada; no dependen solo del color).
+.howto-mark {
+  padding: 0;
+  color: inherit;
+  background: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .22em;
+
+  &--definicion {
+    text-decoration-line: underline;
+    text-decoration-color: var(--site-accent-strong);
+  }
+
+  &--indicador {
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--site-accent-strong);
+  }
+
+  &--material {
+    font-weight: 700;
+    color: var(--site-accent);
+    background: var(--site-mark);
+    box-shadow: 0 0 0 .08em var(--site-mark);
+  }
+}
+
+// --- La lámina: el críptico desarmado, con el nombre de cada parte debajo ---
+.howto-anatomy {
+  margin: 2rem 0 0;
+
+  &__card {
+    padding: clamp(2.25rem, 5vw, 3rem) clamp(1.25rem, 5vw, 2.75rem) clamp(1.5rem, 4vw, 2.25rem);
+  }
+
+  &__clue {
+    margin: 0;
+    font-family: $font-serif;
+    font-size: clamp(1.6rem, 1.15rem + 1.8vw, 2.35rem);
+    font-style: italic;
+    line-height: 1.3;
+    text-wrap: balance;
+
+    // La enumeración es más chica que las palabras y su rótulo quedaba más arriba:
+    // el relleno de abajo lo baja a la misma altura que los otros tres.
+    .enumeration {
+      padding-bottom: .52em;
+      font-size: .5em;
+    }
+  }
+
+  // La respuesta, separada del enunciado por una línea fina (como en la portada).
+  figcaption {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--site-hairline);
+  }
+}
+
+// Cada parte es una columna: la palabra arriba y su nombre abajo, unidos por un trazo
+// corto. inline-flex mantiene la frase en un renglón normal (se alinea por la base de
+// la palabra) y deja que corte entre partes en pantallas angostas.
+.howto-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: .6rem; // aire entre renglones cuando la frase se corta en el celular
+  vertical-align: baseline;
+
+  &__label {
+    position: relative;
+    margin-top: .3rem;
+    padding-top: .7rem;
+    color: var(--site-accent);
+    font-family: $font-family-monospace;
+    font-size: .75rem;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: .03em;
+    line-height: 1;
+    white-space: nowrap;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: calc(50% - .5px);
+      width: 1px;
+      height: .5rem;
+      background: var(--site-accent-strong);
+    }
+  }
+}
+
+// --- «Ver la respuesta» y los demás desplegables ---
+// El triángulo nativo de <summary> se ve distinto en cada navegador: se reemplaza por
+// un ángulo dibujado con dos bordes que gira al abrir.
+.howto-reveal {
+  > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    color: var(--site-accent);
+    font-size: .9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: "";
+      width: .45em;
+      height: .45em;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateX(-.1em) rotate(-45deg);
+      transition: transform .2s ease;
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: .25em;
+    }
+  }
+
+  &[open] > summary::before {
+    transform: translateY(-.15em) rotate(45deg);
+  }
+
+  &__body {
+    margin-top: 1rem;
+
+    p {
+      max-width: $howto-measure;
+      margin: 0;
+    }
+  }
+}
+
+// La respuesta en casillas talladas, ya llenas de rubí. Al abrir se completan de a una,
+// como quien la escribe (la misma animación tile-in de la portada).
+.howto-tiles {
+  --tile: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0 0 .9rem;
+  padding: 0;
+  list-style: none;
+
+  li:not(.howto-tiles__gap) {
+    @include faceted-box(6px, var(--player-tile-line), $howto-tile-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tile);
+    height: var(--tile);
+    color: #fff;
+    font-family: $font-display;
+    font-size: calc(var(--tile) * .48);
+    font-weight: 700;
+    line-height: 1;
+    animation: tile-in .3s ease-out backwards;
+  }
+
+  @for $i from 2 through 8 {
+    li:nth-child(#{$i}) { animation-delay: ($i - 1) * 60ms; }
+  }
+
+  // Hueco entre palabras, como en una grilla de crucigrama.
+  &__gap {
+    width: calc(var(--tile) * .5);
+  }
+}
+
+// --- Sus partes: la leyenda de la lámina ---
+.howto-parts {
+  margin: 0 0 1.5rem;
+  border-top: 1px solid var(--site-hairline);
+
+  > div {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: .2rem 1.5rem;
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--site-hairline);
+
+    @include media-breakpoint-down(sm) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  dt {
+    font-family: $font-serif;
+    font-size: 1.25rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  dd {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--site-muted);
+  }
+}
+
+// El enunciado del paso a paso: más chico que la lámina, en una caja tallada de borde fino.
+.howto-clue {
+  @include faceted-box(10px, var(--site-line), var(--site-surface));
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 1.75rem;
+  padding: 1rem 1.4rem;
+  font-family: $font-serif;
+  font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+// --- Secuencias (paso a paso, una partida, las pistas) ---
+// Solo estas listas van numeradas, porque el orden importa. Cada número va en una
+// casilla tallada vacía y un hilo fino las une. La casilla son dos capas (::before es
+// el borde y ::after el relleno con el número) porque clip-path recorta los bordes.
+.howto-steps {
+  max-width: $howto-measure + 3rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: howto-step;
+
+  > li {
+    --step: 1.9rem;
+    position: relative;
+    min-height: var(--step);
+    padding: 0 0 1.15rem calc(var(--step) + 1rem);
+    counter-increment: howto-step;
+    // El hilo: una línea de 1px que baja desde la casilla hasta la siguiente.
+    background: linear-gradient(var(--site-line), var(--site-line)) no-repeat calc(var(--step) / 2 - .5px) var(--step) / 1px calc(100% - var(--step));
+
+    &:last-child {
+      padding-bottom: 0;
+      background: none;
+    }
+
+    &::before,
+    &::after {
+      position: absolute;
+      top: -.2rem;
+      left: 0;
+      width: var(--step);
+      height: var(--step);
+    }
+
+    &::before {
+      content: "";
+      background: var(--site-line);
+      @include chamfer(5px);
+    }
+
+    &::after {
+      content: counter(howto-step);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1px;
+      width: calc(var(--step) - 2px);
+      height: calc(var(--step) - 2px);
+      color: var(--site-accent);
+      font-family: $font-serif; // el 1 de Cinzel se confunde con una I
+      font-size: 1.05rem;
+      font-weight: 600;
+      background: var(--site-surface);
+      @include chamfer(4.4px);
+    }
+  }
+
+  // En el paso a paso, cada paso empieza con una orden: va como título del paso.
+  &--lead > li > strong:first-child {
+    display: block;
+    margin-bottom: .1rem;
+    font-family: $font-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+}
+
+// Listas sin orden: rombitos rubí en vez de puntos.
+.howto-list {
+  max-width: $howto-measure;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    margin: .5rem 0;
+    padding-left: 1.25rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: .6em;
+      left: .1rem;
+      width: .4rem;
+      height: .4rem;
+      background: var(--site-accent-strong);
+      transform: rotate(45deg);
+    }
+  }
+}
+
+// --- Tipos: un glosario ---
+// Cada entrada a dos columnas: a la izquierda el término (qué se hace y sus indicadores)
+// y a la derecha el ejemplo citado, con un filete como las citas de un diccionario. Al
+// abrir la respuesta el filete se pone rubí: se ve qué ejemplo está resuelto.
+.howto-types {
+  margin: 1.75rem 0 2.5rem;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--site-line);
+}
+
+.howto-type {
+  display: grid;
+  gap: 1rem 2rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--site-hairline);
+  scroll-margin-top: calc(#{$site-header-height} + 1rem);
+
+  @include media-breakpoint-up(md) {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  }
+
+  &__name {
+    margin: 0 0 .3rem;
+    font-size: 1.35rem;
+  }
+
+  &__what {
+    margin: 0 0 .5rem;
+    text-wrap: pretty;
+  }
+
+  &__hints {
+    margin: 0;
+    color: var(--site-muted);
+    font-size: .9rem;
+  }
+
+  &__hints-label {
+    color: var(--site-ink);
+    font-family: $font-serif;
+    font-size: 1rem;
+    font-style: italic;
+  }
+
+  &__example {
+    padding-left: 1.1rem;
+    border-left: 2px solid var(--site-line);
+    transition: border-color .2s ease;
+  }
+
+  &:has(details[open]) &__example {
+    border-left-color: var(--site-accent-strong);
+  }
+
+  &__clue {
+    margin: 0 0 .75rem;
+    font-family: $font-serif;
+    font-size: 1.25rem;
+    font-style: italic;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .howto-tiles {
+    --tile: 2.1rem;
+  }
+}
+
+// --- El puntaje ---
+// La fórmula como una ecuación tipográfica: los factores en serif itálica y los signos
+// en rubí. Cada factor es un link a su apartado y lleva su número.
+.howto-equation {
+  margin: 1.75rem 0;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--site-hairline);
+  border-bottom: 1px solid var(--site-hairline);
+  font-family: $font-serif;
+  font-size: clamp(1.3rem, 1rem + 1.4vw, 2.1rem);
+  font-style: italic;
+  line-height: 1.35;
+  word-spacing: .12em;
+  text-wrap: balance; // si no entra en un renglón, se corta en dos parejos y no deja «racha» sola
+
+  &__result {
+    font-weight: 600;
+  }
+
+  &__op {
+    color: var(--site-accent);
+    font-style: normal;
+  }
+
+  &__term {
+    color: var(--site-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--site-line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+    white-space: nowrap; // el número no se separa de su factor al cortar el renglón
+    transition: text-decoration-color .15s ease;
+
+    &:hover {
+      color: var(--site-ink);
+      text-decoration-color: currentColor;
+    }
+
+    // inline-block: así el subrayado del link no se estira bajo el número.
+    sup {
+      display: inline-block;
+      margin-left: .1em;
+      color: var(--site-accent);
+      font-family: $font-family-monospace;
+      font-size: .4em;
+      font-style: normal;
+      font-weight: 600;
+    }
+  }
+}
+
+.howto-table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem;
+}
+
+.howto-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+
+  th,
+  td {
+    padding: .5rem 1rem;
+    border-bottom: 1px solid var(--site-hairline);
+    text-align: left;
+    vertical-align: baseline; // rótulos en sans y valores en serif, sobre la misma línea
+    white-space: nowrap;
+
+    // En el celular, celdas más angostas y rótulos que pueden cortarse en dos
+    // renglones: las tablas entran sin scroll aun a 360px.
+    @include media-breakpoint-down(sm) {
+      padding: .45rem .65rem;
+    }
+  }
+
+  th {
+    color: var(--site-muted);
+    font-size: .875rem;
+    font-weight: 600;
+
+    @include media-breakpoint-down(sm) {
+      white-space: normal;
+    }
+  }
+
+  // Los valores en serif, más grandes que los rótulos: es lo que se viene a buscar.
+  td {
+    font-family: $font-serif;
+    font-size: 1.125rem;
+  }
+
+  th[scope="row"] {
+    padding-left: 0;
+    padding-right: 1.25rem;
+  }
+
+  thead th {
+    padding-top: 0;
+    border-bottom-color: var(--site-line);
+
+    &:first-child {
+      padding-left: 0;
+    }
+  }
+}
+
+// Los puntos de cada tipo como el índice de un libro: nombre, puntos de guía y valor.
+.howto-points {
+  display: grid;
+  gap: 0 2.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include media-breakpoint-up(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  li {
+    display: flex;
+    align-items: baseline;
+    padding: .3rem 0;
+  }
+
+  span:first-child {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+
+    &::after {
+      content: "";
+      flex: 1;
+      min-width: 1rem;
+      margin: 0 .5rem;
+      border-bottom: 1px dotted var(--site-muted);
+      opacity: .6;
+    }
+  }
+
+  span:last-child {
+    color: var(--site-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.howto-more {
+  margin-top: -.25rem;
+}
+
+// El ejemplo calculado, como una cuenta hecha a mano: un renglón por factor con la
+// cuenta alineada a la derecha y el total abajo, en una placa de rubí tallada.
+.howto-worked {
+  @include faceted-box(12px, var(--site-line), var(--site-surface));
+  margin: 2.5rem 0 1.25rem;
+  padding: 1.5rem clamp(1.25rem, 4vw, 2rem) 1.75rem;
+
+  > .howto-subtitle {
+    margin-top: 0;
+  }
+
+  > p {
+    max-width: $howto-measure;
+    text-wrap: pretty;
+  }
+
+  &__lines {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--site-hairline);
+
+    li {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      gap: 1rem;
+      padding: .55rem 0;
+      border-bottom: 1px solid var(--site-hairline);
+    }
+
+    strong {
+      color: var(--site-muted);
+      font-weight: 600;
+    }
+
+    span {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .howto-formula {
+    max-width: none; // no lleva el largo de renglón del texto: va alineada a la derecha de la cuenta
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .5rem 1rem;
+    margin: 1.25rem 0 0;
+    font-family: $font-serif;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+
+    strong {
+      padding: .4rem 1rem;
+      color: #fff;
+      font-family: $font-display;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+      background: $howto-tile-gradient;
+      @include chamfer(7px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .howto-tiles li:not(.howto-tiles__gap) {
+    animation: none;
+  }
+
+  .howto-reveal > summary::before,
+  .howto-type__example {
+    transition: none;
+  }
+}
+
+// La última columna de las tablas no necesita margen a la derecha: así la de
+// dificultades entra justo en un celular de 360 px, sin barra de scroll.
+.howto-table :is(th, td):last-child {
+  padding-right: 0;
+}
+
 // --- Portada ---
 // Escritorio: bienvenida a la izquierda, críptico de muestra a la derecha y
 // el lugar de la dificultad abajo a todo el ancho. Celular: todo en columna.
