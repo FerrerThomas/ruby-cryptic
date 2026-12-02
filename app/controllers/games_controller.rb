@@ -9,12 +9,11 @@
 # lo lleva a esa. Así, si cierra la pestaña, al volver retoma la misma.
 class GamesController < ApplicationController
   allow_unauthenticated_access
-  before_action :require_player, except: :new
+  # Sin jugador lo manda a elegir nombre y después lo devuelve acá (PlayerIdentification).
+  before_action :require_player
   before_action :set_game, only: %i[ show start ]
 
   def new
-    return unless current_player
-
     if (game = unfinished_game)
       redirect_to game
     else
@@ -46,11 +45,6 @@ class GamesController < ApplicationController
   end
 
   private
-    # Hasta que exista la pantalla de elegir nombre (#9), /jugar muestra un aviso.
-    def require_player
-      redirect_to play_path, alert: "Para jugar, primero elegí un nombre." unless current_player
-    end
-
     # Solo sus propias partidas: la de otro jugador da 404.
     def set_game
       @game = current_player.games.includes(cryptic: %i[ difficulty cryptic_type ]).find(params[:id])

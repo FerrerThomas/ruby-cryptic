@@ -7,19 +7,20 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
   # --- Sin jugador ---
 
-  test "sin nombre, /jugar pide elegir uno" do
+  test "sin nombre, /jugar manda a elegirlo y después vuelve a /jugar" do
     get play_path
+    assert_redirected_to new_player_path
 
-    assert_response :success
-    assert_match "primero elegí un nombre", response.body
+    post player_path, params: { player: { name: "Recién llegado" } }
+    assert_redirected_to play_url
   end
 
   test "sin nombre no se puede crear ni ver una partida" do
     post games_path, params: { difficulty: "facil" }
-    assert_redirected_to play_path
+    assert_redirected_to new_player_path
 
     get game_path(games(:pedrito_mate))
-    assert_redirected_to play_path
+    assert_redirected_to new_player_path
   end
 
   # --- Elegir dificultad y asignar críptico ---
