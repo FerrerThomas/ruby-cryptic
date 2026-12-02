@@ -161,4 +161,77 @@ class PlayerTest < ActiveSupport::TestCase
     assert_not player.valid?
     assert player.errors.of_kind?(:name, :invalid)
   end
+
+  # --- Racha ---
+
+  test "la racha guardada sigue viva si resolvió hoy o ayer, y se pierde después" do
+    today = Date.new(2026, 12, 10)
+    player = Player.new(streak_days: 4, best_streak_days: 6)
+
+    player.last_played_on = today
+    assert_equal 4, player.current_streak(today)
+    assert player.played_today?(today)
+
+    player.last_played_on = today - 1
+    assert_equal 4, player.current_streak(today), "todavía está a tiempo de seguirla hoy"
+    assert_not player.played_today?(today)
+
+    player.last_played_on = today - 2
+    assert_equal 0, player.current_streak(today)
+  end
+
+  test "la racha tiene que ser coherente con el último día jugado y con la mejor racha" do
+    player = players(:pedrito)
+
+    player.assign_attributes(streak_days: 2, last_played_on: nil)
+    assert_not player.valid?, "racha sin fecha"
+
+    player.assign_attributes(streak_days: 0, last_played_on: Date.current)
+    assert_not player.valid?, "fecha sin racha"
+
+    player.assign_attributes(streak_days: 3, best_streak_days: 2, last_played_on: Date.current)
+    assert_not player.valid?, "mejor racha menor que la actual"
+    assert player.errors[:best_streak_days].any?
+  end
+
+  test "la base exige que la racha cuadre con el último día jugado" do
+    player = players(:pedrito) # nunca jugó: racha 0, sin fecha
+
+    assert_raises(ActiveRecord::CheckViolation) { player.update_columns(streak_days: 2, best_streak_days: 2) }
+    assert_raises(ActiveRecord::CheckViolation) { player.update_columns(last_played_on: Date.current) }
+  end
+
+  test "la base exige que la mejor racha no sea menor que la actual" do
+    assert_raises(ActiveRecord::CheckViolation) { players(:nandu).update_columns(best_streak_days: 0) }
+  end
+
+  test "la base rechaza una racha negativa" do
+    assert_raises(ActiveRecord::CheckViolation) do
+      players(:pedrito).update_columns(streak_days: -1, best_streak_days: 0, last_played_on: Date.current)
+    end
+  end
+
+  test "la base rechaza tipos equivocados en las columnas de racha" do
+    id = players(:nandu).id
+    # SQL a mano: sin esto SQLite guardaría cualquier cosa (el modelo ya convierte los tipos).
+    [ "best_streak_days = 'muchos'", "streak_days = 1.5", "last_played_on = 'ayer'", "last_played_on = '2026-02-30'" ].each do |change|
+      assert_raises(ActiveRecord::CheckViolation, change) { Player.where(id: id).update_all(change) }
+    end
+  end
+
+  test "sin ningún día jugado la racha actual es 0" do
+    assert_equal 0, players(:pedrito).current_streak
+  end
+
+  test "with_current_streak calcula en SQL la misma racha actual que el modelo" do
+    today = Date.new(2026, 12, 10)
+    alive = Player.create!(name: "Viva", streak_days: 4, best_streak_days: 4, last_played_on: today - 1)
+    cut = Player.create!(name: "Cortada", streak_days: 7, best_streak_days: 7, last_played_on: today - 2)
+
+    streaks = Player.with_current_streak(today).where(id: [ alive.id, cut.id ]).to_h { |player| [ player.name, player.current_streak_days ] }
+
+    assert_equal({ "Viva" => 4, "Cortada" => 0 }, streaks)
+    assert_equal alive.current_streak(today), streaks["Viva"]
+    assert_equal cut.current_streak(today), streaks["Cortada"]
+  end
 end

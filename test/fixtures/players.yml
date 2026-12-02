@@ -6,11 +6,16 @@ pedrito:
   token: token-de-pedrito
   blocked: false
 
+# Resolvió MATE hace una hora (games.yml): lleva un día de racha. La fecha sale de la
+# misma hora que la partida, así no se contradicen pasada la medianoche.
 nandu:
   name: Ñandú
   normalized_name: ñandú
   token: token-de-nandu
   blocked: false
+  streak_days: 1
+  best_streak_days: 1
+  last_played_on: <%= 1.hour.ago.to_date %>
 
 ofensivo:
   name: NombreFeo
