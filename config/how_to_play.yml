@@ -1,0 +1,183 @@
+# Ejemplos de la página «Cómo se juega», uno por tipo de juego de palabras.
+#
+# Son INVENTADOS: el enunciado prohíbe usar crípticos activos del catálogo para no
+# regalar respuestas, y todos los ejemplos del enunciado son del catálogo. Tampoco
+# usan como pieza una palabra que sea la respuesta de un críptico del catálogo.
+#
+# Tienen el mismo formato que un críptico de la API (enunciado, enumeración, respuesta,
+# definiciones, indicadores, material, explicación) y test/models/how_to_play_example_test.rb
+# verifica que pasen las mismas validaciones que el catálogo. Además, la página no
+# muestra el ejemplo si su respuesta o una de sus piezas es la respuesta de algún críptico
+# activo (HowToPlayExample.visible).
+#
+# what y hints: qué se hace y los indicadores típicos (la tabla de tipos del enunciado).
+# pieces: las palabras intermedias que la explicación revela (PEZ y UÑA en PEZUÑA).
+
+anagrama:
+  name: Anagrama
+  what: Reordenar las letras del material.
+  hints: loco, revuelto, desordenado, alborotado, roto
+  statement: Trapo revuelto da un nacimiento
+  enumeration: "(5)"
+  answer: PARTO
+  definitions: ["un nacimiento"]
+  indicators: ["revuelto"]
+  material: ["Trapo"]
+  pieces: ["TRAPO"]
+  explanation: Las letras de TRAPO, desordenadas, forman PARTO.
+
+oculta:
+  name: Oculta
+  what: La respuesta está escrita de corrido dentro del material.
+  hints: esconde, oculta, guarda, en parte de
+  statement: Pinta el oro y esconde un ave que habla
+  enumeration: "(4)"
+  answer: LORO
+  definitions: ["un ave que habla"]
+  indicators: ["esconde"]
+  material: ["el oro"]
+  pieces: []
+  explanation: Leído de corrido, «el oro» esconde eLORO.
+
+charada:
+  name: Charada
+  what: Se pegan piezas una detrás de otra.
+  hints: con, y, más, junto a (a veces ninguno)
+  statement: Pescado con lo que crece en el dedo da el casco de la vaca
+  enumeration: "(6)"
+  answer: PEZUÑA
+  definitions: ["el casco de la vaca"]
+  indicators: ["con"]
+  material: ["Pescado", "lo que crece en el dedo"]
+  pieces: ["PEZ", "UÑA"]
+  explanation: PEZ (pescado) + UÑA (lo que crece en el dedo) = PEZUÑA.
+
+contenedor:
+  name: Contenedor
+  what: Una pieza va dentro de otra.
+  hints: dentro de, metido en, abraza, rodea, traga
+  statement: Ya metido en el tranco da un artista de circo
+  enumeration: "(6)"
+  answer: PAYASO
+  definitions: ["un artista de circo"]
+  indicators: ["metido en"]
+  material: ["Ya", "el tranco"]
+  pieces: ["YA", "PASO"]
+  explanation: YA dentro de PASO (el tranco, un paso largo) = PA + YA + SO = PAYASO.
+
+inversion:
+  name: Inversión
+  what: El material se lee al revés.
+  hints: al revés, de vuelta, que vuelve, para atrás
+  statement: Sala de vuelta, lo que usa el pájaro para volar
+  enumeration: "(4)"
+  answer: ALAS
+  definitions: ["lo que usa el pájaro para volar"]
+  indicators: ["de vuelta"]
+  material: ["Sala"]
+  pieces: ["SALA"]
+  explanation: SALA leída al revés es ALAS.
+
+supresion:
+  name: Supresión
+  what: Se quita una letra del principio, del final o del medio.
+  hints: sin cabeza, descabezado, sin cola, sin corazón
+  statement: Acuerdo sin cabeza, un momento
+  enumeration: "(4)"
+  answer: RATO
+  definitions: ["un momento"]
+  indicators: ["sin cabeza"]
+  material: ["Acuerdo"]
+  pieces: ["TRATO"]
+  explanation: TRATO (acuerdo) sin su primera letra queda RATO.
+
+homofono:
+  name: Homófono
+  what: "Una palabra que suena igual a otra. En castellano: h muda, b/v, s/c/z, ll/y."
+  hints: se oye, suena, de oído
+  statement: Se oye como lo que rompe en la playa, un saludo
+  enumeration: "(4)"
+  answer: HOLA
+  definitions: ["un saludo"]
+  indicators: ["Se oye como"]
+  material: ["lo que rompe en la playa"]
+  pieces: ["OLA"]
+  explanation: OLA (lo que rompe en la playa) suena igual que HOLA, porque la h es muda.
+
+doble_definicion:
+  name: Doble definición
+  what: Dos definiciones de la misma palabra. No hay indicador ni material.
+  hints: (ninguno)
+  statement: Mensaje escrito o menú del restaurante
+  enumeration: "(5)"
+  answer: CARTA
+  definitions: ["Mensaje escrito", "menú del restaurante"]
+  indicators: []
+  material: []
+  pieces: []
+  explanation: Una CARTA es un mensaje escrito y también el menú del restaurante.
+
+iniciales:
+  name: Iniciales
+  what: Las primeras letras de palabras seguidas.
+  hints: al principio, cabezas de
+  statement: Al principio, pocos actores tienen Oscar, un ave de laguna
+  enumeration: "(4)"
+  answer: PATO
+  definitions: ["un ave de laguna"]
+  indicators: ["Al principio"]
+  material: ["pocos actores tienen Oscar"]
+  pieces: []
+  explanation: Las primeras letras de Pocos Actores Tienen Oscar forman PATO.
+
+finales:
+  name: Finales
+  what: Las últimas letras de palabras seguidas.
+  hints: colas de, finales de
+  statement: Colas de papel, tribu y nariz, lo que da la lámpara
+  enumeration: "(3)"
+  answer: LUZ
+  definitions: ["lo que da la lámpara"]
+  indicators: ["Colas de"]
+  material: ["papel, tribu y nariz"]
+  pieces: []
+  explanation: Las últimas letras de papeL, tribU y nariZ forman LUZ (la «y» solo une).
+
+sustitucion:
+  name: Sustitución
+  what: Se cambia una letra por otra.
+  hints: con otra cabeza, con otro final
+  statement: Calzado alto con otro final, un barco chico
+  enumeration: "(4)"
+  answer: BOTE
+  definitions: ["un barco chico"]
+  indicators: ["con otro final"]
+  material: ["Calzado alto"]
+  pieces: ["BOTA"]
+  explanation: BOTA (calzado alto) con otra letra al final da BOTE.
+
+simbolos:
+  name: Símbolos
+  what: "Abreviaturas convencionales: números romanos, puntos cardinales, elementos químicos, notas musicales."
+  hints: (según el símbolo)
+  statement: Cobre, boro y oxígeno, figura de seis caras
+  enumeration: "(4)"
+  answer: CUBO
+  definitions: ["figura de seis caras"]
+  indicators: []
+  material: ["Cobre, boro y oxígeno"]
+  pieces: ["CU", "B", "O"]
+  explanation: Cu (cobre) + B (boro) + O (oxígeno) = CUBO.
+
+combinada:
+  name: Combinada
+  what: Dos o más operaciones en el mismo enunciado.
+  hints: (los de cada operación)
+  statement: Condimento con negación al revés, lugar de fiestas
+  enumeration: "(5)"
+  answer: SALÓN
+  definitions: ["lugar de fiestas"]
+  indicators: ["con", "al revés"]
+  material: ["Condimento", "negación"]
+  pieces: ["SAL", "NO", "ON"]
+  explanation: SAL (condimento) + NO leído al revés (ON) = SALÓN. Es una charada y una inversión a la vez.
