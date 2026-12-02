@@ -19,10 +19,17 @@ class Player < ApplicationRecord
   # "Sin espacios al principio ni al final": se sacan antes de validar y guardar (ver clean_name).
   normalizes :name, with: ->(name) { clean_name(name) }
 
-  # allow_blank: si está vacío alcanza con el error de presence, sin sumar "es demasiado corto".
-  validates :name, presence: true, length: { in: NAME_LENGTH, allow_blank: true },
-                   format: { without: /[[:cntrl:]]/, message: "no puede tener saltos de línea ni caracteres especiales" }
-  validate :name_not_taken
+  # Las reglas del nombre se validan al crear el jugador y cuando el nombre cambia. Guardar
+  # otra cosa (el token al empezar de cero, la racha al acertar) no lo vuelve a validar: si
+  # no, un nombre guardado antes de que existiera una regla (por ejemplo, con un espacio
+  # invisible) haría fallar esos guardados con un error 500. La base sigue protegiendo el
+  # nombre con su índice único y sus CHECK.
+  with_options if: :name_needs_validation? do
+    # allow_blank: si está vacío alcanza con el error de presence, sin sumar "es demasiado corto".
+    validates :name, presence: true, length: { in: NAME_LENGTH, allow_blank: true },
+                     format: { without: /[[:cntrl:]]/, message: "no puede tener saltos de línea ni caracteres especiales" }
+    validate :name_not_taken
+  end
   validates :blocked, inclusion: { in: [ true, false ] }
   # Racha (la actualiza StreakTracker). Las mismas reglas que los CHECK de la base.
   validates :streak_days, :best_streak_days, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -30,8 +37,10 @@ class Player < ApplicationRecord
 
   # La copia en minúsculas se calcula al guardar. Es before_save y no before_validation
   # porque save(validate: false) y update_attribute no validan, pero sí guardan: así la
-  # copia nunca queda desactualizada y el índice único siempre protege.
-  before_save :set_normalized_name
+  # copia nunca queda desactualizada y el índice único siempre protege. Se recalcula solo
+  # si el nombre cambia (o al crear): recalcularla al guardar otra cosa podría hacer chocar
+  # un nombre viejo con otro jugador en el índice único.
+  before_save :set_normalized_name, if: :name_needs_validation?
 
   # Agrega la columna current_streak_days: la racha actual calculada en SQL, con la misma
   # regla que #current_streak (viva si resolvió hoy o ayer). Para ordenar en la tabla de
@@ -120,6 +129,12 @@ class Player < ApplicationRecord
 
     # Si el nombre está tomado, se avisa y se sugiere una variante.
     # Si lo tiene un jugador bloqueado es un nombre ofensivo: no se sugiere una variante.
+    # Un jugador nuevo siempre (si no, uno sin nombre no se validaría: nada → nada no es un
+    # cambio), y uno guardado solo si le cambian el nombre.
+    def name_needs_validation?
+      new_record? || will_save_change_to_name?
+    end
+
     def name_not_taken
       return if name.blank?
 

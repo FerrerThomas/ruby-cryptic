@@ -234,4 +234,38 @@ class PlayerTest < ActiveSupport::TestCase
     assert_equal alive.current_streak(today), streaks["Viva"]
     assert_equal cut.current_streak(today), streaks["Cortada"]
   end
+
+  # --- Un nombre guardado que ya no pasa las reglas de hoy ---
+
+  test "un nombre viejo que ya no pasa las validaciones no impide guardar el token ni la racha" do
+    legacy = legacy_player
+    assert_not Player.new(name: legacy.name).valid?, "el nombre viejo ya no pasaría como nuevo"
+
+    assert_nothing_raised { legacy.regenerate_token } # «empezar de cero»
+    assert_equal 1, StreakTracker.record!(legacy.reload) # resolver un críptico
+  end
+
+  test "cambiarle el nombre a uno inválido o tomado sigue fallando" do
+    legacy = legacy_player
+
+    assert_not legacy.update(name: "Al")
+    assert_not legacy.update(name: "PEDRITO")
+    assert legacy.errors.of_kind?(:name, :taken)
+  end
+
+  test "un jugador nuevo sin nombre sigue siendo inválido" do
+    player = Player.new(name: nil)
+
+    assert_not player.valid?
+    assert player.errors.of_kind?(:name, :blank)
+  end
+
+  private
+    # Un jugador con un nombre guardado antes de que existiera clean_name: termina con un
+    # espacio duro (U+00A0) y choca con «Pedrito». Se carga por SQL, saltando el modelo.
+    def legacy_player
+      player = Player.create!(name: "Viejito")
+      Player.where(id: player.id).update_all("name = 'Pedrito' || char(160), normalized_name = 'pedrito' || char(160)")
+      player.reload
+    end
 end
