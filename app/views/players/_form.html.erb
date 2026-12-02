@@ -1,0 +1,38 @@
+<%# Formulario del nombre: para elegirlo (primera visita) y para cambiarlo.
+    El modelo valida lo mismo (3 a 20 caracteres, único, sin espacios en los bordes);
+    minlength/maxlength solo avisan antes en el navegador. %>
+<% error_id = "player_name_error" if player.errors[:name].any? %>
+<%= form_with model: player, url: player_path, class: "player-form", data: { controller: "player-name" } do |form| %>
+  <%# El nombre como la respuesta de un críptico: una casilla tallada por letra y su
+      enumeración. Las casillas vacías son las letras que faltan para el mínimo.
+      El servidor las dibuja con el nombre actual (anda sin JavaScript) y
+      player_name_controller.js las actualiza mientras se escribe. Son decorativas
+      (aria-hidden): el nombre, en texto, es el del campo. %>
+  <div class="player-nameplate" aria-hidden="true">
+    <%= player_name_tiles(player.name) %>
+    <span class="enumeration" data-player-name-target="enumeration"><%= player_name_enumeration(player.name) %></span>
+  </div>
+
+  <div class="mb-4">
+    <%= form.label :name, class: "form-label" %>
+    <%= form.text_field :name, required: true, autofocus: player.new_record? || error_id.present?, autocomplete: "nickname",
+          minlength: Player::NAME_LENGTH.min, maxlength: Player::NAME_LENGTH.max,
+          class: class_names("form-control form-control-lg", "is-invalid": error_id),
+          aria: { describedby: [ error_id, "player_name_help" ].compact.join(" "), invalid: error_id.present? },
+          data: { player_name_target: "input", action: "player-name#render" } %>
+    <% if error_id %>
+      <div id="<%= error_id %>" class="invalid-feedback player-form__error">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span><%= player.errors[:name].to_sentence %></span>
+      </div>
+    <% end %>
+    <div id="player_name_help" class="form-text">
+      Entre <%= Player::NAME_LENGTH.min %> y <%= Player::NAME_LENGTH.max %> caracteres. Es el que se ve en la tabla de posiciones.
+    </div>
+  </div>
+
+  <%= form.button type: :submit, class: "btn btn-gem px-4 py-2 d-inline-flex align-items-center gap-2" do %>
+    <i class="bi <%= player.new_record? ? "bi-play-fill" : "bi-check2" %>" aria-hidden="true"></i>
+    <span><%= player.new_record? ? "Empezar a jugar" : "Guardar el nombre" %></span>
+  <% end %>
+<% end %>

@@ -7,6 +7,12 @@ Rails.application.routes.draw do
   resource :leaderboard, only: :show, path: "tabla"            # Tabla de posiciones
   resource :instructions, only: :show, path: "como-se-juega"   # Cómo se juega
 
+  # El jugador: elegir nombre (/jugador/nuevo) y cambiarlo (/jugador/editar).
+  resource :player, only: %i[ new create edit update ], path: "jugador",
+                    path_names: { new: "nuevo", edit: "editar" }
+  # «Empezar como otro jugador»: borra la cookie, no al jugador (ver PlayerSessionsController).
+  resource :player_session, only: :destroy, path: "jugador/sesion"
+
   resource :session
 
   # Backend de administración (requiere login)
