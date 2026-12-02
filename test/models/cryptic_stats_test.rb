@@ -33,7 +33,8 @@ class CrypticStatsTest < ActiveSupport::TestCase
   end
 
   test "el porcentaje es sobre las terminadas: las que están en curso no cuentan" do
-    in_progress = Game.create!(player: players(:pedrito), cryptic: @camisa, status: :in_progress, started_at: 1.minute.ago)
+    # Ofensivo: Pedrito ya tiene una sin terminar (MATE) y la base admite una sola por jugador.
+    in_progress = Game.create!(player: players(:ofensivo), cryptic: @camisa, status: :in_progress, started_at: 1.minute.ago)
 
     stats = stats_for(@camisa)
 

@@ -1,19 +1,59 @@
-<%# Terminada (resuelta o rendida): ahora sí se revela la respuesta y la explicación. %>
-<p class="fs-5 text-center mb-1"><%= cryptic.statement %> <%= cryptic.enumeration %></p>
-<p class="h3 text-center mb-3"><%= cryptic.answer %></p>
+<%# Terminada (resuelta o rendida): ahora sí se revela la respuesta y la explicación.
+    A la izquierda el críptico con la respuesta en casillas llenas; a la derecha, el resultado. %>
+<% answer_words = cryptic.answer.to_s.split(/[\s-]+/).reject(&:empty?).map(&:chars) %>
 
-<% if game.solved? %>
-  <p class="text-center mb-3">
-    ¡Resuelto! <strong><%= pluralize(game.points, "punto", plural: "puntos") %></strong>
-  </p>
-<% else %>
-  <p class="text-center mb-3">Te rendiste: 0 puntos.</p>
-<% end %>
+<div class="game-layout">
+  <%= render layout: "games/card", locals: { eyebrow: eyebrow } do %>
+    <p class="game-clue game-clue--quiet">
+      <%= cryptic.statement %>
+      <span class="enumeration"><%= cryptic.enumeration %></span>
+    </p>
 
-<% if cryptic.explanation.present? %>
-  <hr class="gem-rule">
-  <p class="small mb-4"><%= cryptic.explanation %></p>
-<% end %>
+    <%= render "games/tiles", words: answer_words %>
+    <p class="visually-hidden">Respuesta: <%= cryptic.answer %></p>
 
-<%= link_to "Jugar otro", play_path,
-      class: "btn btn-gem w-100 py-2" %>
+    <% if cryptic.explanation.present? %>
+      <div class="game-explanation">
+        <h3 class="game-explanation__title">Cómo se resuelve</h3>
+        <p class="game-explanation__text"><%= cryptic.explanation %></p>
+      </div>
+    <% end %>
+  <% end %>
+
+  <aside class="game-result <%= "game-result--lost" unless game.solved? %>" aria-labelledby="game-result-title">
+    <h2 id="game-result-title" class="visually-hidden">Resultado</h2>
+
+    <% unless game.solved? %>
+      <p class="game-result__verdict">
+        <%= game.out_of_attempts? ? "Se terminaron los intentos." : "Te rendiste." %>
+      </p>
+    <% end %>
+
+    <p class="game-result__points"><%= pluralize(game.points, "punto", plural: "puntos") %></p>
+
+    <dl class="game-result__facts">
+      <%# El tiempo solo cuenta si la resolvió: una rendida no guarda la hora en que terminó. %>
+      <% if game.solved? %>
+        <div>
+          <dt>Tiempo</dt>
+          <dd><%= format_duration(game.elapsed_seconds.round) %></dd>
+        </div>
+      <% end %>
+      <div>
+        <dt>Intentos</dt>
+        <dd><%= pluralize(game.attempts_count, "intento", plural: "intentos") %> de <%= Game::MAX_ATTEMPTS %></dd>
+      </div>
+      <div>
+        <dt>Pistas</dt>
+        <dd><%= game.hints_used.zero? ? "Ninguna" : pluralize(game.hints_used, "pista", plural: "pistas") %></dd>
+      </div>
+    </dl>
+
+    <div class="game-result__actions">
+      <%= link_to play_path, class: "btn btn-gem px-4 py-2 d-inline-flex align-items-center gap-2" do %>
+        <i class="bi bi-play-fill" aria-hidden="true"></i> Jugar otro
+      <% end %>
+      <%= link_to "Ver mi racha", streak_path, class: "site-link" %>
+    </div>
+  </aside>
+</div>

@@ -1,12 +1,32 @@
-<%# Asignado pero sin empezar: no se muestra el enunciado hasta apretar Jugar. %>
-<h1 class="h3 text-center mb-1">Tu críptico está listo</h1>
-<p class="brand-tagline small text-center mb-4">
-  Cuando apretes Jugar arranca el reloj. Si cerrás la pestaña, el reloj sigue corriendo
-  y al volver retomás esta misma partida.
-</p>
+<%# Asignado pero sin empezar: el enunciado NO se manda hasta apretar Jugar.
+    En su lugar va un hueco rayado (el del «Próximamente»), como un papel doblado. %>
+<div class="game-layout">
+  <%= render layout: "games/card", locals: { eyebrow: eyebrow } do %>
+    <div class="game-sealed">
+      <span class="game-sealed__line" aria-hidden="true"></span>
+      <span class="game-sealed__line" aria-hidden="true"></span>
+      <span class="game-sealed__line game-sealed__line--short" aria-hidden="true"></span>
+      <p class="game-sealed__text">El enunciado aparece cuando apretás Jugar.</p>
+    </div>
 
-<%= button_to start_game_path(game), method: :patch,
-      class: "btn btn-gem w-100 py-2 d-flex align-items-center justify-content-center gap-2" do %>
-  <i class="bi bi-play-fill" aria-hidden="true"></i>
-  <span>Jugar</span>
-<% end %>
+    <%= button_to start_game_path(game), method: :patch, form_class: "game-card__action",
+          class: "btn btn-gem px-5 py-2 d-inline-flex align-items-center justify-content-center gap-2" do %>
+      <i class="bi bi-play-fill" aria-hidden="true"></i>
+      <span>Jugar</span>
+    <% end %>
+  <% end %>
+
+  <aside class="player-note" aria-labelledby="game-clock-title">
+    <h2 id="game-clock-title" class="eyebrow mb-3">El reloj</h2>
+    <dl class="player-note__list">
+      <div>
+        <dt>Arranca al apretar Jugar</dt>
+        <dd>y se para cuando acertás. Cuanto menos tardes, más puntos.</dd>
+      </div>
+      <div>
+        <dt>Si cerrás la pestaña</dt>
+        <dd>sigue corriendo, y al volver retomás esta misma partida.</dd>
+      </div>
+    </dl>
+  </aside>
+</div>

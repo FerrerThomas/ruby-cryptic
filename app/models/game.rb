@@ -5,12 +5,13 @@
 #   game.start!                                   # in_progress: apretó Jugar
 #   game.elapsed_seconds                          # => 42.0 (sigue corriendo)
 #   game.attempts_left                            # => 5
+#   game.submit_answer!("Mate")                   # => :solved (o :wrong, :out_of_attempts)
 #
 # Estados:
 #   pending      asignado, todavía no apretó Jugar (no ve el enunciado)
 #   in_progress  apretó Jugar; el reloj corre aunque cierre la pestaña
 #   solved       acertó: tiene solved_at y los puntos guardados
-#   surrendered  se rindió: 0 puntos
+#   surrendered  se rindió, o erró los 5 intentos: 0 puntos
 class Game < ApplicationRecord
   MAX_ATTEMPTS = 5
   MAX_HINTS = ScoreCalculator::MAX_HINTS
@@ -51,7 +52,46 @@ class Game < ApplicationRecord
   def start!(now = Time.current)
     return if started_at
 
+    # Deja guardado el críptico del día de hoy: si resuelve pasada la medianoche,
+    # daily? lo encuentra para la fecha en que apretó Jugar y vale el doble igual.
+    DailyCryptic.today
     update!(status: :in_progress, started_at: now)
+  end
+
+  # Una respuesta del jugador (#13). Se valida acá, en el servidor: la respuesta correcta
+  # nunca llega al navegador antes de terminar. Devuelve qué pasó:
+  #
+  #   :solved           acertó: guarda la hora, actualiza la racha y calcula los puntos
+  #   :wrong            erró, pero le quedan intentos
+  #   :out_of_attempts  erró el quinto: la partida se cierra con 0 puntos, como al rendirse
+  #   :blank            no escribió ninguna letra: no gasta un intento
+  #   :not_playing      la partida no está en curso (sin empezar o ya terminada)
+  #
+  # with_lock: dos respuestas al mismo tiempo (doble clic) no gastan el mismo intento dos
+  # veces ni resuelven dos veces.
+  def submit_answer!(guess, now = Time.current)
+    with_lock do
+      return :not_playing unless in_progress?
+      return :blank if TextNormalizer.letters(guess).empty?
+
+      self.attempts_count += 1
+
+      if cryptic.correct_answer?(guess)
+        solve!(now)
+        :solved
+      elsif attempts_left.zero?
+        update!(status: :surrendered, points: ScoreCalculator::SURRENDER_POINTS)
+        :out_of_attempts
+      else
+        save!
+        :wrong
+      end
+    end
+  end
+
+  # Se quedó sin intentos (no se rindió con el botón).
+  def out_of_attempts?
+    surrendered? && attempts_left.zero?
   end
 
   def unfinished?
@@ -96,6 +136,25 @@ class Game < ApplicationRecord
   end
 
   private
+    # Acertó: el tiempo oficial va de started_at a now, la racha cuenta el día en que
+    # resolvió (hora Argentina) y los puntos quedan guardados, así un cambio posterior
+    # en la configuración no los recalcula.
+    def solve!(now)
+      streak_days = StreakTracker.record!(player, on: now.to_date)
+
+      self.status = :solved
+      self.solved_at = now
+      self.points = ScoreCalculator.call(
+        cryptic_type: cryptic.cryptic_type,
+        difficulty: cryptic.difficulty,
+        elapsed_seconds: now - started_at,
+        hints_used: hints_used,
+        streak_days: streak_days,
+        daily: daily?
+      )
+      save!
+    end
+
     def solved_after_started
       return unless solved_at && started_at && solved_at < started_at
 

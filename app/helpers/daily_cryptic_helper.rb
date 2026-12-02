@@ -26,6 +26,8 @@ module DailyCrypticHelper
     if game.solved?
       lines << "✅ Resuelto en #{format_duration(game.elapsed_seconds.round)}"
       lines << "Intentos: #{'❌' * (game.attempts_count - 1)}✅"
+    elsif game.out_of_attempts?
+      lines << "❌❌❌❌❌ Sin intentos"
     else
       lines << "🏳️ Me rendí después de #{pluralize(game.attempts_count, "intento", plural: "intentos")}"
     end
