@@ -20,12 +20,12 @@ nandu_mate:
   hints_used: 1
   points: 80
 
-# Ñandú se rindió con CAMISA.
+# Ñandú se rindió con CAMISA (con el botón: le quedaban intentos).
 nandu_camisa:
   player: nandu
   cryptic: camisa
   status: surrendered
   started_at: <%= 2.hours.ago.to_fs(:db) %>
-  attempts_count: 5
+  attempts_count: 3
   hints_used: 4
   points: 0

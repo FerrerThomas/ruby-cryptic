@@ -1,10 +1,51 @@
-<%# En curso: enunciado y enumeración. Nunca la respuesta, la explicación ni las pistas. %>
-<p class="fs-4 text-center mb-1"><%= cryptic.statement %></p>
-<p class="text-center fw-semibold mb-4"><%= cryptic.enumeration %></p>
+<%# En curso: enunciado, enumeración y el formulario de respuesta.
+    Nunca la respuesta, la explicación ni las pistas: cada intento se valida en el servidor.
+    Las casillas vacías salen de la enumeración: «(2, 5)» son 2 + 5 casillas. %>
+<% words = cryptic.enumeration.to_s.scan(/\d+/).map { |size| Array.new(size.to_i.clamp(1, 30)) } %>
 
-<p class="small text-center text-body-secondary mb-0">
-  Empezaste a las <%= l(game.started_at, format: "%H:%M") %> ·
-  <%= pluralize(game.attempts_left, "intento", plural: "intentos") %>
-</p>
+<div class="game-layout game-layout--single">
+  <%= render layout: "games/card", locals: { eyebrow: eyebrow } do %>
+    <p class="game-clue">
+      <%= cryptic.statement %>
+      <span class="enumeration"><%= cryptic.enumeration %></span>
+    </p>
 
-<%# Formulario de respuesta (#13), pistas (#14), rendirse (#15) y cronómetro (#18). %>
+    <% if words.any? %>
+      <%= render "games/tiles", words: words %>
+    <% end %>
+
+    <%= form_with url: answer_game_path(game), method: :post, class: "game-answer" do |form| %>
+      <%= form.label :answer, "Tu respuesta", class: "form-label" %>
+      <div class="game-answer__row">
+        <%= form.text_field :answer, class: "form-control form-control-lg game-answer__input",
+              placeholder: "Escribí la palabra", aria: { describedby: "game-attempts" },
+              autocomplete: "off", autocapitalize: "characters", spellcheck: false,
+              maxlength: GamesController::MAX_ANSWER_LENGTH, required: true, autofocus: true %>
+        <%= form.button type: "submit", class: "btn btn-gem px-4 game-answer__submit d-inline-flex align-items-center justify-content-center gap-2" do %>
+          <i class="bi bi-check2" aria-hidden="true"></i> <span>Responder</span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# Pie de la tarjeta: los datos de la partida. Acá van a ir también el cronómetro (#18),
+        las pistas (#14) y el botón de rendirse (#15); cada uno como otro renglón del <dl>. %>
+    <dl class="game-meta">
+      <div class="game-meta__item">
+        <dt>Intentos</dt>
+        <dd id="game-attempts">
+          <%# Un rombito por intento: lleno los que quedan, vacío los usados (además del texto). %>
+          <span class="game-attempts" aria-hidden="true">
+            <% Game::MAX_ATTEMPTS.times do |i| %>
+              <span class="<%= class_names("game-attempts__gem", "is-used": i < game.attempts_count) %>"></span>
+            <% end %>
+          </span>
+          <%= game.attempts_left == 1 ? "Te queda 1 intento" : "Te quedan #{game.attempts_left} intentos" %>
+        </dd>
+      </div>
+      <div class="game-meta__item">
+        <dt>Empezaste</dt>
+        <dd>a las <time datetime="<%= game.started_at.iso8601 %>"><%= l(game.started_at, format: "%H:%M") %></time></dd>
+      </div>
+    </dl>
+  <% end %>
+</div>

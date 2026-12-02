@@ -4,14 +4,17 @@
 #   POST  /partidas               asigna al azar un críptico de esa dificultad
 #   GET   /partidas/:id           pendiente: botón Jugar · en curso: enunciado · terminada: explicación
 #   PATCH /partidas/:id/empezar   botón Jugar: recién ahí arranca el reloj (en el servidor)
+#   POST  /partidas/:id/responder un intento de respuesta, validado acá (#13)
 #
 # Un jugador tiene como mucho una partida sin terminar: mientras la tenga, /jugar
 # lo lleva a esa. Así, si cierra la pestaña, al volver retoma la misma.
 class GamesController < ApplicationController
+  MAX_ANSWER_LENGTH = 100 # ninguna respuesta del catálogo es más larga
+
   allow_unauthenticated_access
   # Sin jugador lo manda a elegir nombre y después lo devuelve acá (PlayerIdentification).
   before_action :require_player
-  before_action :set_game, only: %i[ show start ]
+  before_action :set_game, only: %i[ show start answer ]
 
   def new
     if (game = unfinished_game)
@@ -33,6 +36,9 @@ class GamesController < ApplicationController
     else
       redirect_to play_path, alert: "Ya jugaste todos los crípticos de dificultad #{difficulty.name}. Probá con otra."
     end
+  rescue ActiveRecord::RecordNotUnique
+    # Doble clic: el otro pedido ya le asignó una partida (la base admite una sola sin terminar).
+    redirect_to current_player.games.unfinished.first || play_path
   end
 
   def show
@@ -42,6 +48,25 @@ class GamesController < ApplicationController
   def start
     @game.start! if @game.pending?
     redirect_to @game
+  end
+
+  # Nunca se manda la respuesta correcta: solo si acertó o cuántos intentos le quedan.
+  # Al terminar, la vista de la partida muestra la respuesta y la explicación.
+  def answer
+    guess = params[:answer].to_s.first(MAX_ANSWER_LENGTH)
+
+    case @game.submit_answer!(guess)
+    when :solved
+      redirect_to @game, notice: "¡Correcto! Sumaste #{helpers.pluralize(@game.points, "punto", plural: "puntos")}."
+    when :wrong
+      redirect_to @game, alert: "«#{guess.strip}» no es. Te #{@game.attempts_left == 1 ? "queda 1 intento" : "quedan #{@game.attempts_left} intentos"}."
+    when :out_of_attempts
+      redirect_to @game # la vista ya dice «Se terminaron los intentos»
+    when :blank
+      redirect_to @game, alert: "Escribí una respuesta."
+    else
+      redirect_to @game, alert: (@game.pending? ? "Primero apretá Jugar." : nil)
+    end
   end
 
   private

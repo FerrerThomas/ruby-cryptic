@@ -1,6 +1,18 @@
 <% content_for :title, "Partida · Rubípticos" %>
 <% cryptic = @game.cryptic %>
+<%
+  title = if @game.solved? then "Resuelto"
+          elsif @game.surrendered? then "Sin resolver"
+          else "Tu críptico"
+          end
+%>
 
-<%= render layout: "games/card", locals: { eyebrow: "#{cryptic.difficulty.name} · #{cryptic.cryptic_type.name}" } do %>
-  <%= render "games/#{@game.status}", game: @game, cryptic: cryptic %>
-<% end %>
+<%= render "shared/page_header", title: title %>
+
+<%# El tipo de críptico es la pista 1 (cuesta puntos): mientras se juega solo se ve
+    la dificultad, salvo que ya haya pedido una pista. Terminada, se ve todo. %>
+<% show_type = @game.finished? || @game.hints_used.positive? %>
+<% eyebrow = show_type ? "#{cryptic.difficulty.name} · #{cryptic.cryptic_type.name}" : cryptic.difficulty.name %>
+
+<%# Cada estado arma su pantalla: la tarjeta (games/card) y, si hace falta, la nota al costado. %>
+<%= render "games/#{@game.status}", game: @game, cryptic: cryptic, eyebrow: eyebrow %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120101) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_200000) do
   create_table "cryptic_types", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
@@ -87,6 +87,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120101) do
     t.index ["cryptic_id"], name: "index_games_on_cryptic_id"
     t.index ["player_id", "cryptic_id"], name: "index_games_on_player_id_and_cryptic_id", unique: true
     t.index ["player_id"], name: "index_games_on_player_id"
+    t.index ["player_id"], name: "index_games_one_unfinished_per_player", unique: true, where: "status IN ('pending', 'in_progress')"
     t.index ["status", "solved_at"], name: "index_games_on_status_and_solved_at"
     t.check_constraint "(status = 'pending') = (started_at IS NULL)", name: "games_started_at_matches_status"
     t.check_constraint "(status = 'solved') = (solved_at IS NOT NULL)", name: "games_solved_at_matches_status"
@@ -94,6 +95,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120101) do
     t.check_constraint "attempts_count BETWEEN 0 AND 5", name: "games_attempts_range"
     t.check_constraint "hints_used BETWEEN 0 AND 4", name: "games_hints_range"
     t.check_constraint "solved_at IS NULL OR solved_at >= started_at", name: "games_solved_after_started"
+    t.check_constraint "status <> 'in_progress' OR attempts_count < 5", name: "games_in_progress_has_attempts_left"
     t.check_constraint "status IN ('pending', 'in_progress', 'solved', 'surrendered')", name: "games_status_check"
   end
 

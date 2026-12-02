@@ -1,0 +1,18 @@
+<%# Las casillas de la respuesta, como en la portada y en «Elegí tu nombre».
+    words: una lista por palabra, con una letra (llena) o nil (vacía) por casilla.
+      En curso:   [[nil, nil, nil, nil]]  sale de la enumeración, nunca de la respuesta
+      Terminada:  [["M", "A", "T", "E"]]
+    Son decorativas (aria-hidden): quien las acompaña pone el texto para el lector.
+    --tiles es la cantidad de casillas (medio lugar por cada hueco entre palabras): con
+    eso el CSS achica las casillas para que una respuesta larga entre en un renglón. %>
+<% total = words.sum(&:size) + (words.size - 1) * 0.5 %>
+<ol class="game-tiles" aria-hidden="true" style="--tiles: <%= [ total, 1 ].max %>">
+  <% index = 0 %>
+  <% words.each_with_index do |letters, word_index| %>
+    <% if word_index.positive? %><li class="game-tiles__gap"></li><% end %>
+    <% letters.each do |letter| %>
+      <li class="<%= class_names("game-tiles__tile", "is-filled": letter) %>" style="--i: <%= index %>"><%= letter %></li>
+      <% index += 1 %>
+    <% end %>
+  <% end %>
+</ol>

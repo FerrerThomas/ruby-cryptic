@@ -1,0 +1,453 @@
+// --- La partida (games/*): elegir dificultad, pendiente, en curso y terminada ---
+// Se carga después de _site: usa sus variables --site-* (así el tema oscuro anda solo),
+// el mixin faceted-box, la animación tile-in y la nota al costado (.player-note).
+// La pieza llamativa es una sola: las casillas de la respuesta. Vacías mientras se
+// juega (salen de la enumeración) y llenas de rubí, de a una, cuando termina.
+// Todo lo demás es tranquilo: renglones finos, serif para leer y el rubí para marcar.
+
+// Tarjeta a la izquierda y nota al costado; en pantallas chicas, una abajo de la otra.
+.game-layout {
+  display: grid;
+  gap: 2rem;
+  max-width: 64rem;
+
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  // En curso no hay nota: la tarjeta sola, con un ancho cómodo para leer y escribir.
+  &--single {
+    max-width: 44rem;
+
+    @include media-breakpoint-up(lg) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.game-card {
+  padding: clamp(2rem, 4vw, 2.75rem) clamp(1.25rem, 5vw, 2.75rem);
+
+  &__eyebrow {
+    margin-bottom: 1.25rem;
+  }
+
+  &__action {
+    margin: 1.75rem 0 0;
+  }
+}
+
+// --- Elegir la dificultad: un índice, un renglón por nivel ---
+.game-levels {
+  padding: 1.25rem .75rem;
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li + li {
+      border-top: 1px solid var(--site-hairline);
+    }
+  }
+}
+
+.game-level__form {
+  margin: 0;
+}
+
+// El renglón entero es el botón. Nombre grande en serif, el nivel en rombitos a la
+// izquierda y lo que queda a la derecha. En el celular, todo en columna junto al nivel.
+.game-level {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  grid-template-areas:
+    "rank name"
+    "rank multiplier"
+    "rank left";
+  align-items: baseline;
+  gap: .15rem 1rem;
+  width: 100%;
+  padding: 1.25rem 1rem 1.25rem .75rem;
+  border: 0;
+  color: var(--site-ink);
+  text-align: left;
+  background: transparent;
+  transition: background-color .15s ease, box-shadow .15s ease;
+
+  @include media-breakpoint-up(sm) {
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "rank name left"
+      "rank multiplier left";
+    padding: 1.5rem 1.5rem 1.5rem .75rem;
+  }
+
+  // El foco va adentro: afuera lo recortaría el chaflán de la tarjeta.
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  // En el celular el nivel acompaña al nombre (arriba); en columnas, centrado en el renglón.
+  &__rank {
+    grid-area: rank;
+    align-self: start;
+    display: inline-flex;
+    justify-content: center;
+    gap: .35rem;
+    margin-top: .85rem;
+
+    @include media-breakpoint-up(sm) {
+      align-self: center;
+      margin-top: 0;
+    }
+  }
+
+  // Lleno = nivel alcanzado; vacío = el resto. La forma no depende del color.
+  &__diamond {
+    width: .5rem;
+    height: .5rem;
+    border: 1.5px solid var(--site-accent-strong);
+    transform: rotate(45deg);
+
+    &.is-on {
+      background: var(--site-accent-strong);
+    }
+  }
+
+  &__name {
+    grid-area: name;
+    font-family: $font-serif;
+    font-size: clamp(1.6rem, 1.35rem + 1vw, 2rem);
+    font-weight: 600;
+    line-height: 1.1;
+    transition: color .15s ease;
+  }
+
+  &__multiplier {
+    grid-area: multiplier;
+    color: var(--site-muted);
+    font-size: .875rem;
+  }
+
+  &__left {
+    grid-area: left;
+    margin-top: .35rem;
+    color: var(--site-ink);
+    font-family: $font-serif;
+    font-size: 1.0625rem;
+    font-style: italic;
+
+    @include media-breakpoint-up(sm) {
+      align-self: center;
+      margin-top: 0;
+      text-align: right;
+    }
+  }
+
+  // Al pasar el mouse: fondo hundido, el nombre en rubí y la franja a la izquierda.
+  &:not(:disabled):hover {
+    background: var(--site-surface-sunk);
+    box-shadow: inset 3px 0 0 var(--site-accent-strong);
+
+    .game-level__name {
+      color: var(--site-accent);
+    }
+  }
+
+  // Sin crípticos: el renglón rayado (el hueco del «Próximamente») y en tinta suave.
+  &.is-empty {
+    color: var(--site-muted);
+    cursor: not-allowed;
+    background-image: repeating-linear-gradient(-45deg, var(--site-hatch) 0, var(--site-hatch) 1px, transparent 0, transparent 9px);
+
+    .game-level__left {
+      color: var(--site-muted);
+    }
+  }
+}
+
+// --- Pendiente: el enunciado tapado ---
+// Tres renglones lisos sobre el rayado de plano, como un papel doblado. No hay texto
+// real escondido: el servidor todavía no mandó el enunciado.
+.game-sealed {
+  @include faceted-box(10px, var(--site-line), var(--site-surface-sunk));
+  padding: 1.5rem 1.5rem 1.25rem;
+
+  &::after {
+    background-image: repeating-linear-gradient(-45deg, var(--site-hatch) 0, var(--site-hatch) 1px, transparent 0, transparent 9px);
+  }
+
+  &__line {
+    @include chamfer(3px);
+    display: block;
+    height: .8rem;
+    margin-bottom: .75rem;
+    background: var(--site-line);
+
+    &--short {
+      width: 55%;
+    }
+  }
+
+  &__text {
+    margin: 1.25rem 0 0;
+    color: var(--site-muted);
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    font-style: italic;
+    line-height: 1.45;
+  }
+}
+
+// --- El enunciado ---
+.game-clue {
+  margin-bottom: 1.75rem;
+  font-family: $font-serif;
+  font-size: clamp(1.6rem, 1.15rem + 1.8vw, 2.35rem);
+  font-style: italic;
+  line-height: 1.3;
+  text-wrap: balance;
+
+  .enumeration {
+    margin-left: .15em;
+    font-size: .5em;
+  }
+
+  // Terminada: el enunciado acompaña; lo que se lee primero es la respuesta.
+  &--quiet {
+    margin-bottom: 1.25rem;
+    color: var(--site-muted);
+    font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem);
+  }
+}
+
+// --- Las casillas de la respuesta ---
+// container-type: el tamaño sale del ancho de la tarjeta. --tiles lo pone la vista
+// (las casillas más medio lugar por hueco): una respuesta larga achica las casillas
+// hasta 1.5rem y, si igual no entra, sigue abajo, como en un crucigrama.
+.game-tiles {
+  --tile-gap: .35rem;
+  --tile: clamp(1.5rem, (100cqi - var(--tiles, 4) * var(--tile-gap)) / var(--tiles, 4), 3rem);
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tile-gap);
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+
+  // Vacía: el borde fino, como las letras que faltan en «Elegí tu nombre».
+  &__tile {
+    @include faceted-box(6px, var(--player-tile-line), var(--site-surface));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tile);
+    height: var(--tile);
+    color: #fff;
+    font-family: $font-display;
+    font-size: calc(var(--tile) * .5);
+    font-weight: 700;
+    line-height: 1;
+
+    // Llena: el rubí de la portada. Se completan de a una, como quien la escribe.
+    &.is-filled {
+      text-shadow: 0 1px 0 rgba(#000, .25);
+      animation: tile-in .3s ease-out backwards;
+      animation-delay: calc(var(--i, 0) * 70ms);
+
+      &::before {
+        background: $ruby-800;
+      }
+
+      &::after {
+        background: linear-gradient(135deg, $ruby-600, $ruby-700, $ruby-900);
+      }
+    }
+  }
+
+  &__gap {
+    width: calc(var(--tile) * .5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-tiles__tile.is-filled {
+    animation: none;
+  }
+}
+
+// --- Responder ---
+// La respuesta se escribe en mayúsculas de la marca, como si fuera en las casillas.
+.game-answer {
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+
+    @include media-breakpoint-up(sm) {
+      flex-direction: row;
+    }
+  }
+
+  &__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: $font-display;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    background-color: var(--site-surface-sunk);
+
+    &::placeholder {
+      color: var(--site-muted);
+      font-family: $font-serif;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+  }
+
+  &__submit {
+    flex-shrink: 0;
+  }
+}
+
+[data-bs-theme="dark"] .game-answer__input {
+  background-color: $night-900; // más hundido que la tarjeta, para que se vea el renglón
+}
+
+// Pie de la tarjeta: intentos y hora de inicio. Más adelante, el cronómetro (#18),
+// las pistas (#14) y rendirse (#15) se suman como otros renglones.
+.game-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.75rem;
+  margin: 2rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--site-hairline);
+
+  dt {
+    margin-bottom: .15rem;
+    color: var(--site-accent);
+    font-family: $font-serif;
+    font-size: 1rem;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--site-ink);
+  }
+}
+
+// Un rombito por intento: lleno los que quedan, vacío (solo el borde) los usados.
+.game-attempts {
+  display: inline-flex;
+  gap: .45rem;
+  margin-right: .6rem;
+  padding-left: .1rem;
+
+  &__gem {
+    width: .55rem;
+    height: .55rem;
+    border: 1.5px solid var(--site-accent-strong);
+    background: var(--site-accent-strong);
+    transform: rotate(45deg);
+
+    &.is-used {
+      background: transparent;
+    }
+  }
+}
+
+// --- Terminada ---
+.game-explanation {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--site-hairline);
+
+  &__title {
+    margin-bottom: .4rem;
+    color: var(--site-accent);
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  &__text {
+    max-width: 36rem;
+    margin: 0;
+    font-family: $font-serif;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+}
+
+// El resultado: la misma nota al costado de «Tu jugador» y «Mi racha».
+.game-result {
+  @extend .player-note;
+  color: var(--site-ink);
+
+  // Por qué terminó sin resolver: con una franja (no solo con color), como el aviso
+  // de «empezar de cero».
+  &__verdict {
+    margin-bottom: 1rem;
+    padding: .1rem 0 .1rem .9rem;
+    border-left: 3px solid var(--site-accent-strong);
+    font-family: $font-serif;
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  &__points {
+    margin-bottom: 1.25rem;
+    font-family: $font-serif;
+    font-size: clamp(2.5rem, 2rem + 1.6vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.01em;
+    font-variant-numeric: lining-nums;
+  }
+
+  &--lost &__points {
+    color: var(--site-muted);
+  }
+
+  &__facts {
+    margin: 0 0 1.75rem;
+    border-top: 1px solid var(--site-hairline);
+
+    > div {
+      display: grid;
+      grid-template-columns: 6rem minmax(0, 1fr);
+      gap: 1rem;
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--site-hairline);
+    }
+
+    dt {
+      color: var(--site-accent);
+      font-family: $font-serif;
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+}

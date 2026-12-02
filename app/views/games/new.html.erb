@@ -1,26 +1,63 @@
 <% content_for :title, "Jugar · Rubípticos" %>
 
-<%= render layout: "games/card", locals: { eyebrow: "Jugar" } do %>
-  <h1 class="h3 text-center mb-1">Elegí una dificultad</h1>
-  <p class="brand-tagline small text-center mb-4">
-    Te toca un críptico al azar que todavía no jugaste. El reloj arranca recién cuando apretás Jugar.
-  </p>
+<%= render "shared/page_header", title: "Elegí la dificultad" %>
 
-  <div class="d-grid gap-3">
-    <% @difficulties.each do |difficulty| %>
-      <% left = @available.fetch(difficulty.id, 0) %>
-      <%= button_to games_path, params: { difficulty: difficulty.key },
-            disabled: left.zero?,
-            class: "btn btn-gem w-100 py-3 d-flex justify-content-between align-items-center" do %>
-        <span class="fw-semibold"><%= difficulty.name %></span>
-        <span class="small">
-          <% if left.zero? %>
-            Ya jugaste todos
-          <% else %>
-            <%= pluralize(left, "críptico disponible", plural: "crípticos disponibles") %>
-          <% end %>
-        </span>
-      <% end %>
-    <% end %>
+<div class="game-layout">
+  <%# Las dificultades como el índice de un libro de acertijos: un renglón por nivel,
+      todos dentro de la misma tarjeta. Cada renglón es el botón entero (button_to),
+      con los rombitos del nivel, el nombre, el multiplicador y cuántos quedan. %>
+  <div class="card-gem-frame">
+    <section class="card-gem game-levels" aria-labelledby="game-levels-title">
+      <span class="card-gem__corner card-gem__corner--tl"></span>
+      <span class="card-gem__corner card-gem__corner--tr"></span>
+      <span class="card-gem__corner card-gem__corner--bl"></span>
+      <span class="card-gem__corner card-gem__corner--br"></span>
+
+      <h2 id="game-levels-title" class="visually-hidden">Dificultades</h2>
+      <ul class="game-levels__list">
+        <% @difficulties.each.with_index(1) do |difficulty, level| %>
+          <% left = @available.fetch(difficulty.id, 0) %>
+          <li>
+            <%= button_to games_path, params: { difficulty: difficulty.key },
+                  disabled: left.zero?, form_class: "game-level__form",
+                  class: class_names("game-level", "is-empty": left.zero?) do %>
+              <%# El nivel en rombitos (1 de 3, 2 de 3...): lleno o vacío, no solo de otro color. %>
+              <span class="game-level__rank" aria-hidden="true">
+                <% @difficulties.size.times do |i| %><span class="<%= class_names("game-level__diamond", "is-on": i < level) %>"></span><% end %>
+              </span>
+              <span class="game-level__name"><%= difficulty.name %></span>
+              <span class="game-level__multiplier">
+                puntos ×<%= number_with_precision(difficulty.multiplier, precision: 2, separator: ",", strip_insignificant_zeros: true) %>
+              </span>
+              <span class="game-level__left">
+                <% if left.zero? %>
+                  Ya jugaste todos
+                <% else %>
+                  <%= pluralize(left, "críptico sin jugar", plural: "crípticos sin jugar") %>
+                <% end %>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
   </div>
-<% end %>
+
+  <aside class="player-note" aria-labelledby="game-rules-title">
+    <h2 id="game-rules-title" class="eyebrow mb-3">Antes de empezar</h2>
+    <dl class="player-note__list">
+      <div>
+        <dt>Te toca uno al azar</dt>
+        <dd>entre los crípticos de esa dificultad que todavía no jugaste.</dd>
+      </div>
+      <div>
+        <dt>El reloj espera</dt>
+        <dd>arranca recién cuando apretás Jugar, no al elegir la dificultad.</dd>
+      </div>
+      <div>
+        <dt>Tenés <%= Game::MAX_ATTEMPTS %> intentos</dt>
+        <dd>si se terminan, ves la respuesta y la partida suma 0 puntos.</dd>
+      </div>
+    </dl>
+  </aside>
+</div>

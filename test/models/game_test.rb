@@ -2,7 +2,7 @@ require "test_helper"
 
 class GameTest < ActiveSupport::TestCase
   setup do
-    @player = players(:pedrito)
+    @player = Player.create!(name: "Tester") # sin partidas: puede tener una sin terminar
     @cryptic = cryptics(:camisa)
   end
 
@@ -183,6 +183,30 @@ class GameTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::StatementInvalid) do
       games(:nandu_camisa).update_column(:points, 5)
     end
+  end
+
+  test "la base admite una sola partida sin terminar por jugador" do
+    @player.games.create!(cryptic: cryptics(:mate))
+
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      @player.games.create!(cryptic: @cryptic)
+    end
+  end
+
+  test "la base no deja una partida en curso sin intentos" do
+    game = @player.games.create!(cryptic: @cryptic)
+    game.start!
+
+    assert_raises(ActiveRecord::StatementInvalid) { game.update_column(:attempts_count, 5) }
+  end
+
+  test "start! deja guardado el críptico del día" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+
+    assert_difference "DailyCryptic.count", 1 do
+      game.start!
+    end
+    assert_equal Date.current, DailyCryptic.last.date
   end
 
   # --- Asociaciones ---

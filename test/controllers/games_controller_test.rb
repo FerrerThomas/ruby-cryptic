@@ -149,6 +149,111 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_match "esconde MATE", response.body
   end
 
+  # --- Responder (#13) ---
+
+  test "en curso muestra el formulario de respuesta" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    game.start!
+    sign_in_player(@player)
+
+    get game_path(game)
+
+    assert_select "form[action=?]", answer_game_path(game) do
+      assert_select "input[name=answer]"
+    end
+  end
+
+  test "una respuesta incorrecta avisa cuántos intentos quedan, sin revelar la correcta" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    game.start!
+    sign_in_player(@player)
+
+    post answer_game_path(game), params: { answer: "cama" }
+
+    assert_redirected_to game_path(game)
+    assert_match "quedan 4 intentos", flash[:alert]
+    follow_redirect!
+    assert_no_match cryptics(:mate).answer, response.body
+    assert_no_match cryptics(:mate).explanation, response.body
+  end
+
+  test "al acertar muestra la respuesta, los puntos y la explicación" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    game.start!
+    sign_in_player(@player)
+
+    post answer_game_path(game), params: { answer: "Maté" }
+
+    assert_redirected_to game_path(game)
+    assert game.reload.solved?
+    assert_match "¡Correcto!", flash[:notice]
+    follow_redirect!
+    assert_match "esconde MATE", response.body
+    assert_match "#{game.points} puntos", response.body
+  end
+
+  test "al errar el quinto intento se revela la respuesta" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    game.start!
+    game.update!(attempts_count: 4)
+    sign_in_player(@player)
+
+    post answer_game_path(game), params: { answer: "cama" }
+
+    assert game.reload.out_of_attempts?
+    follow_redirect!
+    assert_match "Se terminaron los intentos", response.body
+    assert_match "esconde MATE", response.body
+  end
+
+  test "una respuesta vacía no gasta un intento" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    game.start!
+    sign_in_player(@player)
+
+    post answer_game_path(game), params: { answer: "  " }
+
+    assert_redirected_to game_path(game)
+    assert_equal 0, game.reload.attempts_count
+  end
+
+  test "no se puede responder una partida sin empezar ni la de otro jugador" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    sign_in_player(@player)
+
+    post answer_game_path(game), params: { answer: "mate" }
+    assert game.reload.pending?
+
+    post answer_game_path(games(:pedrito_mate)), params: { answer: "mate" }
+    assert_response :not_found
+  end
+
+  test "el tipo de críptico no se ve hasta terminar: es la primera pista" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    sign_in_player(@player)
+
+    get game_path(game)
+    assert_no_match cryptic_types(:oculta).name, response.body
+
+    game.start!
+    get game_path(game)
+    assert_no_match cryptic_types(:oculta).name, response.body
+
+    post answer_game_path(game), params: { answer: "mate" }
+    follow_redirect!
+    assert_match cryptic_types(:oculta).name, response.body
+  end
+
+  test "responder antes de apretar Jugar avisa que falta empezar" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    sign_in_player(@player)
+
+    post answer_game_path(game), params: { answer: "mate" }
+
+    assert_redirected_to game_path(game)
+    assert_equal "Primero apretá Jugar.", flash[:alert]
+  end
+
   # --- Menú ---
 
   test "«Jugar» queda marcado en /jugar y en la partida" do

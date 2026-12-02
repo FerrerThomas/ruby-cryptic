@@ -27,11 +27,19 @@ class DailyCrypticHelperTest < ActionView::TestCase
   end
 
   test "rendido: lo dice y no muestra puntos" do
-    text = daily_share_text(game(status: :surrendered, attempts_count: 5, hints_used: 0, points: 0), url: URL)
+    text = daily_share_text(game(status: :surrendered, attempts_count: 3, hints_used: 0, points: 0), url: URL)
 
-    assert_match "🏳️ Me rendí después de 5 intentos", text
+    assert_match "🏳️ Me rendí después de 3 intentos", text
     assert_match "Sin pistas", text
     assert_no_match(/puntos/, text)
+    assert_no_match(/MATE/, text)
+  end
+
+  test "sin intentos: lo dice en vez de «me rendí»" do
+    text = daily_share_text(game(status: :surrendered, attempts_count: 5, hints_used: 0, points: 0), url: URL)
+
+    assert_match "❌❌❌❌❌ Sin intentos", text
+    assert_no_match(/Me rendí/, text)
     assert_no_match(/MATE/, text)
   end
 
