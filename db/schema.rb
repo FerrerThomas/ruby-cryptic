@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120100) do
   create_table "cryptic_types", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
@@ -39,6 +39,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "deactivated_by_sync", default: false, null: false
+    t.boolean "daily_eligible", default: true, null: false
     t.index ["active"], name: "index_cryptics_on_active"
     t.index ["cryptic_type_id"], name: "index_cryptics_on_cryptic_type_id"
     t.index ["difficulty_id"], name: "index_cryptics_on_difficulty_id"
@@ -47,6 +48,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
     t.check_constraint "json_type(indicators) = 'array'", name: "cryptics_indicators_is_array"
     t.check_constraint "json_type(material) = 'array'", name: "cryptics_material_is_array"
     t.check_constraint "length(trim(statement)) > 0 AND length(trim(answer)) > 0", name: "cryptics_statement_and_answer_not_blank"
+  end
+
+  create_table "daily_cryptics", force: :cascade do |t|
+    t.date "date", null: false
+    t.integer "cryptic_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cryptic_id"], name: "index_daily_cryptics_on_cryptic_id"
+    t.index ["date"], name: "index_daily_cryptics_on_date", unique: true
   end
 
   create_table "difficulties", force: :cascade do |t|
@@ -150,6 +160,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
 
   add_foreign_key "cryptics", "cryptic_types"
   add_foreign_key "cryptics", "difficulties"
+  add_foreign_key "daily_cryptics", "cryptics"
   add_foreign_key "games", "cryptics"
   add_foreign_key "games", "players"
   add_foreign_key "sessions", "users"

@@ -42,7 +42,7 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
   end
 
   test "quien ya tiene jugador no puede crear otro sin pasar por el aviso" do
-    play_as players(:pedrito)
+    sign_in_player players(:pedrito)
 
     get new_player_path
     assert_redirected_to edit_player_path
@@ -65,7 +65,7 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
 
   test "cambiar el nombre conserva el jugador, su token y sus partidas" do
     nandu = players(:nandu)
-    play_as nandu
+    sign_in_player nandu
 
     assert_no_changes -> { [ nandu.reload.token, nandu.games.count ] } do
       patch player_path, params: { player: { name: "Ñandú Veloz" } }
@@ -79,7 +79,7 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
   end
 
   test "si el nombre nuevo es inválido, no se cambia y el encabezado sigue con el guardado" do
-    play_as players(:pedrito)
+    sign_in_player players(:pedrito)
 
     patch player_path, params: { player: { name: "Ñandú" } }
 
@@ -92,7 +92,7 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
   # --- Empezar como otro jugador ---
 
   test "la página del jugador muestra el aviso de que no se puede recuperar y pide confirmación" do
-    play_as players(:pedrito)
+    sign_in_player players(:pedrito)
 
     get edit_player_path
 
@@ -103,7 +103,7 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
 
   test "empezar como otro olvida al jugador en este navegador pero no lo borra" do
     nandu = players(:nandu)
-    play_as nandu
+    sign_in_player nandu
 
     assert_no_difference [ "Player.count", "Game.count" ] do
       delete player_session_path
@@ -122,12 +122,12 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
 
   test "después de empezar de cero, la cookie vieja ya no sirve aunque alguien la haya copiado" do
     nandu = players(:nandu)
-    play_as nandu
+    sign_in_player nandu
     delete player_session_path
     assert cookies[:player_token].blank?, "borra la cookie"
 
     # Vuelve a mandar la cookie con el token viejo (nandu en memoria todavía lo tiene).
-    play_as nandu
+    sign_in_player nandu
     get edit_player_path
 
     assert_redirected_to new_player_path
@@ -142,7 +142,7 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
 
   test "cambiar el nombre no deja tocar otros campos del jugador" do
     pedrito = players(:pedrito)
-    play_as pedrito
+    sign_in_player pedrito
 
     patch player_path, params: { player: { name: "Pedro", blocked: "1", token: "otro-token" } }
 

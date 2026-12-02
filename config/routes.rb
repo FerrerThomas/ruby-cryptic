@@ -44,7 +44,17 @@ Rails.application.routes.draw do
     #   DELETE /admin/cryptics/:cryptic_id/activation
     resources :cryptics, only: %i[ index show ] do
       resource :activation, only: %i[ create destroy ], module: :cryptics
+      # Puede salir como críptico del día (#28): POST = sí, DELETE = no.
+      resource :daily_eligibility, only: %i[ create destroy ], module: :cryptics
     end
+  end
+
+  # --- Sitio público: partida (#12) ---
+  # /jugar: elegir dificultad, o retomar la partida que quedó sin terminar.
+  get "jugar", to: "games#new", as: :play
+  # /partidas/:id: la partida. PATCH /partidas/:id/empezar: botón Jugar (arranca el reloj).
+  resources :games, path: "partidas", only: %i[ create show ] do
+    patch :start, on: :member, path: "empezar"
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

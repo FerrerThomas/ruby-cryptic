@@ -1,0 +1,10 @@
+<%# En curso: enunciado y enumeración. Nunca la respuesta, la explicación ni las pistas. %>
+<p class="fs-4 text-center mb-1"><%= cryptic.statement %></p>
+<p class="text-center fw-semibold mb-4"><%= cryptic.enumeration %></p>
+
+<p class="small text-center text-body-secondary mb-0">
+  Empezaste a las <%= l(game.started_at, format: "%H:%M") %> ·
+  <%= pluralize(game.attempts_left, "intento", plural: "intentos") %>
+</p>
+
+<%# Formulario de respuesta (#13), pistas (#14), rendirse (#15) y cronómetro (#18). %>

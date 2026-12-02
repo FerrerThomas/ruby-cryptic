@@ -20,7 +20,7 @@
 
         <%# En pantallas chicas este menú se muestra como barra fija abajo (ver _site.scss). %>
         <nav class="site-nav" aria-label="Secciones">
-          <%= site_nav_link "Jugar", root_path, icon: "puzzle" %>
+          <%= site_nav_link "Jugar", play_path, icon: "puzzle", controller: "games" %>
           <%= site_nav_link "Mi racha", streak_path, icon: "fire" %>
           <%= site_nav_link "Tabla de posiciones", leaderboard_path, icon: "trophy" %>
           <%= site_nav_link "Cómo se juega", instructions_path, icon: "question-circle" %>
