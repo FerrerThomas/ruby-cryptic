@@ -1762,6 +1762,541 @@ $howto-sections: que-es, partes, paso-a-paso, tipos, partida, pistas, puntaje, r
   }
 }
 
+// --- Mi racha ---
+// La página se lee como un crucigrama a medio llenar: la racha es una respuesta en
+// casillas talladas, el calendario es la grilla y el historial, la lista de
+// definiciones. Escritorio: la racha y sus datos arriba; abajo, la grilla a la
+// izquierda (queda a la vista mientras se baja) y el historial a la derecha.
+.streak-page {
+  max-width: 68rem;
+}
+
+// Rayado de los días que todavía no llegaron. Más marcado que el del "Próximamente":
+// en una casilla chica, y más en el tema oscuro, el rayado suave no se distinguía.
+:root {
+  --streak-hatch: #{rgba($ruby-600, .14)};
+}
+
+[data-bs-theme="dark"] {
+  --streak-hatch: #{rgba($ruby-300, .16)};
+}
+
+.streak-summary {
+  display: grid;
+  gap: 2.25rem;
+
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+}
+
+.streak-hero {
+  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.5rem, 4vw, 2.75rem);
+
+  .eyebrow {
+    margin-bottom: 1.25rem;
+  }
+
+  // La casilla y la unidad apoyadas en el mismo renglón: la unidad va escrita sobre
+  // una línea, como el "Jugador: ____" del encabezado.
+  &__number {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  // El número en una casilla de rubí, como las letras de la respuesta en la portada.
+  // Con dos o tres cifras la casilla se estira a lo ancho en vez de achicar el número.
+  &__digits {
+    @include faceted-box(12px, $ruby-800, linear-gradient(135deg, $ruby-500, $ruby-600 30%, $ruby-700 65%, $ruby-900));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--streak-tile);
+    height: var(--streak-tile);
+    padding: 0 1rem;
+    color: #fff;
+    font-family: $font-display;
+    font-size: calc(var(--streak-tile) * .6);
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 0 2px 0 rgba(#000, .25); // la cifra "tallada" en la piedra
+    --streak-tile: clamp(5rem, 3.6rem + 4vw, 6.75rem);
+  }
+
+  &__unit {
+    margin-bottom: .55rem;
+    padding: 0 .2rem .35rem;
+    border-bottom: 1px solid var(--site-line);
+    color: var(--site-ink);
+    font-family: $font-serif;
+    font-size: clamp(1.4rem, 1.2rem + .8vw, 1.85rem);
+    font-style: italic;
+    line-height: 1.1;
+  }
+
+  &__status {
+    max-width: 32rem;
+    margin-bottom: 1.75rem;
+    color: var(--site-muted);
+    font-family: $font-serif;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // Racha viva pero sin jugar hoy: se puede perder. La franja lo marca sin depender
+  // solo del color (la misma del aviso de "empezar de cero").
+  &--alive .streak-hero__status {
+    padding-left: .9rem;
+    border-left: 3px solid var(--site-accent-strong);
+    color: var(--site-ink);
+  }
+
+  // Sin racha: la casilla queda vacía, con borde fino y el 0 en tinta suave.
+  &--broken,
+  &--new {
+    .streak-hero__digits {
+      color: var(--site-muted);
+      text-shadow: none;
+
+      &::before { background: var(--player-tile-line); }
+      &::after { background: var(--site-surface); }
+    }
+  }
+}
+
+// Mejor racha y bonus: la misma nota al costado que en "Tu jugador" (línea fina con
+// un rombito donde arranca). Arriba en el celular, a la izquierda en escritorio.
+.streak-facts {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  margin: 0;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--site-hairline);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    background: var(--site-accent-strong);
+    transform: rotate(45deg);
+  }
+
+  // Tablet: la racha ocupa todo el ancho y los dos datos van uno al lado del otro,
+  // para no dejar media pantalla vacía.
+  @include media-breakpoint-only(md) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 3.5rem;
+  }
+
+  @include media-breakpoint-up(lg) {
+    padding: .25rem 0 .25rem 2rem;
+    border-top: 0;
+    border-left: 1px solid var(--site-hairline);
+
+    &::before {
+      top: 0;
+      left: -4px;
+    }
+  }
+
+  dt {
+    font-family: $font-family-monospace;
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--site-accent);
+  }
+
+  &__value {
+    margin: .3rem 0 0;
+    color: var(--site-ink);
+    font-family: $font-serif;
+    font-size: 2.125rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums;
+  }
+
+  &__ladder {
+    margin: 1rem 0 1.6rem; // abajo queda lugar para el "hoy" de la casilla
+  }
+
+  &__note {
+    max-width: 22rem;
+    margin: 0;
+    color: var(--site-muted);
+    font-size: .9rem;
+    text-wrap: pretty;
+  }
+}
+
+// El camino al bonus máximo: una casilla tallada por día, con el número en la
+// esquina como en un crucigrama. Llenas los días que ya lleva; la de hoy, con
+// marco doble y "hoy" abajo; vacías las que faltan.
+.streak-ladder {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: .3rem;
+  max-width: 24rem;
+
+  &__step {
+    @include faceted-box(4px, var(--player-tile-line), var(--site-surface));
+    position: relative;
+    aspect-ratio: 1;
+
+    &.is-done {
+      animation: tile-in .3s ease-out backwards;
+
+      &::before { background: $ruby-800; }
+      &::after { background: linear-gradient(135deg, $ruby-600, $ruby-700, $ruby-900); }
+
+      .streak-ladder__number { color: rgba(#fff, .9); }
+    }
+
+    // Se llenan de a una al cargar, como quien escribe la respuesta (lo mismo que
+    // las casillas de la portada). Es el único movimiento de la página.
+    @for $i from 2 through 10 {
+      &.is-done:nth-child(#{$i}) { animation-delay: ($i - 1) * 45ms; }
+    }
+
+    &.is-next {
+      &::before { background: var(--site-accent-strong); }
+
+      &::after {
+        inset: 2px;
+        @include chamfer(calc(4px - 1.2px));
+      }
+
+      .streak-ladder__number {
+        color: var(--site-accent);
+        font-weight: 700;
+      }
+    }
+  }
+
+  &__number {
+    position: absolute;
+    top: .15rem;
+    left: .25rem;
+    color: var(--site-muted);
+    font-family: $font-family-monospace;
+    font-size: .5625rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  &__today {
+    position: absolute;
+    top: calc(100% + .2rem);
+    left: 50%;
+    color: var(--site-accent);
+    font-family: $font-family-monospace;
+    font-size: .625rem;
+    font-weight: 700;
+    line-height: 1;
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-ladder__step.is-done {
+    animation: none;
+  }
+}
+
+.streak-records {
+  display: grid;
+  gap: 3rem;
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    column-gap: clamp(3rem, 6vw, 5rem);
+    align-items: start;
+  }
+}
+
+.streak-section__title {
+  margin-bottom: 1.1rem;
+  font-size: 1.375rem;
+}
+
+// En escritorio la grilla acompaña al historial (que es más largo) al bajar.
+@include media-breakpoint-up(lg) {
+  .streak-section--calendar {
+    position: sticky;
+    top: calc(#{$site-header-height} + 2rem);
+  }
+}
+
+// Calendario como grilla de crucigrama: casillas pegadas, separadas por líneas de
+// 1px (el fondo de la grilla asoma entre ellas) y un marco rubí más grueso, con las
+// esquinas talladas.
+.streak-calendar {
+  max-width: 24rem;
+
+  &__head {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-bottom: .45rem;
+    padding: 0 2px;
+    color: var(--site-muted);
+    font-family: $font-family-monospace;
+    font-size: .625rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  &__board {
+    @include chamfer(9px);
+    padding: 2px;
+    background: var(--site-accent-strong);
+  }
+
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--site-line);
+  }
+}
+
+.streak-day {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--site-surface);
+
+  // Número chico en la esquina, como las casillas numeradas del crucigrama.
+  &__number {
+    position: absolute;
+    top: .3rem;
+    left: .35rem;
+    color: var(--site-muted);
+    font-family: $font-family-monospace;
+    font-size: .625rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  // Resolvió: casilla de rubí con un rombito en el centro (la forma lo dice también).
+  &.is-played {
+    background: linear-gradient(135deg, $ruby-600, $ruby-700, $ruby-900);
+
+    .streak-day__number { color: rgba(#fff, .9); }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: calc(50% - 4px);
+      left: calc(50% - 4px);
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      transform: translateY(2px) rotate(45deg);
+    }
+  }
+
+  // Hoy: marco rubí de 2px por dentro y "hoy" abajo. El segundo anillo (del color de
+  // la superficie) solo se ve si ya resolvió, sobre el rubí.
+  &.is-today {
+    box-shadow: inset 0 0 0 2px var(--site-accent-strong), inset 0 0 0 4px var(--site-surface);
+
+    .streak-day__number {
+      color: var(--site-accent);
+      font-weight: 700;
+    }
+  }
+
+  &.is-today.is-played .streak-day__number,
+  &.is-today.is-played .streak-day__today {
+    color: #fff;
+  }
+
+  &__today {
+    position: absolute;
+    right: 0;
+    bottom: .45rem;
+    left: 0;
+    color: var(--site-accent);
+    font-family: $font-family-monospace;
+    font-size: .5625rem;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+  }
+
+  // Hoy y resuelto: el rombito sube un poco para dejarle lugar al "hoy" adentro del marco.
+  &.is-today.is-played::after {
+    transform: translateY(-3px) rotate(45deg);
+  }
+
+  // Lo que todavía no llegó, rayado como un plano sin terminar (el "Próximamente").
+  &.is-future {
+    background:
+      repeating-linear-gradient(-45deg, var(--streak-hatch) 0, var(--streak-hatch) 1px, transparent 0, transparent 6px),
+      var(--site-surface-sunk);
+  }
+}
+
+// Referencias de la grilla, con casillitas dibujadas igual. Una por renglón: en el
+// ancho de la grilla no entran las tres y quedaba una sola abajo.
+.streak-key {
+  display: grid;
+  gap: .45rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  color: var(--site-muted);
+  font-size: .8125rem;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  &__swatch {
+    position: relative;
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1px solid var(--site-line);
+    background: var(--site-surface);
+
+    &.is-played {
+      border-color: $ruby-800;
+      background: linear-gradient(135deg, $ruby-600, $ruby-700, $ruby-900);
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: calc(50% - 2.5px);
+        left: calc(50% - 2.5px);
+        width: 5px;
+        height: 5px;
+        background: #fff;
+        transform: rotate(45deg);
+      }
+    }
+
+    &.is-today {
+      border: 2px solid var(--site-accent-strong);
+    }
+
+    &.is-future {
+      background:
+        repeating-linear-gradient(-45deg, var(--streak-hatch) 0, var(--streak-hatch) 1px, transparent 0, transparent 4px),
+        var(--site-surface-sunk);
+    }
+  }
+}
+
+// Historial como la lista de definiciones de un crucigrama: la fecha a la izquierda
+// y, a la derecha, el enunciado con su enumeración y abajo cómo terminó.
+.streak-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--site-hairline);
+
+  &__item {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: .3rem 1rem;
+    padding: .95rem 0 1rem;
+    border-bottom: 1px solid var(--site-hairline);
+  }
+
+  &__date {
+    grid-row: span 2;
+    padding-top: .35rem;
+    color: var(--site-muted);
+    font-family: $font-family-monospace;
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__clue {
+    color: var(--site-ink);
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    font-style: italic;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  // Rombito vacío si se rindió, lleno si lo resolvió: además del texto y el color.
+  &__result {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--site-muted);
+    font-size: .8125rem;
+
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: 6px;
+      height: 6px;
+      border: 1px solid currentColor;
+      transform: rotate(45deg);
+    }
+
+    &.is-solved {
+      color: var(--site-accent);
+      font-weight: 600;
+
+      &::before {
+        background: currentColor;
+      }
+    }
+  }
+
+  // Sin partidas: el hueco "sin terminar" del Próximamente, con el link a jugar.
+  &__empty {
+    @include faceted-box(10px, var(--site-line), var(--site-surface-sunk));
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    color: var(--site-muted);
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    line-height: 1.5;
+
+    &::after {
+      background-image: repeating-linear-gradient(-45deg, var(--site-hatch) 0, var(--site-hatch) 1px, transparent 0, transparent 9px);
+    }
+
+    .site-link {
+      font-family: $font-family-sans-serif;
+      font-size: 1rem;
+    }
+  }
+}
+
 // --- Tema oscuro ---
 // Bootstrap ya cambia sus propios colores con data-bs-theme="dark" (ver $*-dark en
 // _variables). Acá se cambian las variables del sitio y los componentes del

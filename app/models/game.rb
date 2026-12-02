@@ -70,6 +70,13 @@ class Game < ApplicationRecord
     (solved_at || now) - started_at
   end
 
+  # El día en que se jugó: cuando la resolvió, o cuando empezó si se rindió (las rendidas
+  # no guardan la hora en que terminó, y updated_at no sirve: los seeds crean hoy partidas
+  # de días anteriores). Player#recent_finished_games ordena con la misma regla.
+  def played_on
+    (solved_at || started_at)&.to_date
+  end
+
   def attempts_left
     MAX_ATTEMPTS - attempts_count
   end

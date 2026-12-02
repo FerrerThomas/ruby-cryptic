@@ -91,6 +91,9 @@ es:
         normalized_name: Nombre normalizado
         token: Token
         blocked: Bloqueado
+        streak_days: Racha
+        best_streak_days: Mejor racha
+        last_played_on: Último día jugado
       game:
         player: Jugador
         cryptic: Críptico

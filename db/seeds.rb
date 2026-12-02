@@ -158,6 +158,10 @@ else
     end
   end
 
+  # La racha de cada jugador sale de sus partidas resueltas (#17). Se recalcula para
+  # todos, así correr los seeds de nuevo la deja al día.
+  Player.find_each { |player| StreakTracker.rebuild!(player) }
+
   puts "  #{Player.count} jugadores y #{Game.count} partidas " \
        "(#{Game.solved.count} resueltas, #{Game.surrendered.count} rendidas, #{Game.unfinished.count} sin terminar)."
 end

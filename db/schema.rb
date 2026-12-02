@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120101) do
   create_table "cryptic_types", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
@@ -104,10 +104,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120100) do
     t.boolean "blocked", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "streak_days", default: 0, null: false
+    t.integer "best_streak_days", default: 0, null: false
+    t.date "last_played_on"
     t.index ["normalized_name"], name: "index_players_on_normalized_name", unique: true
     t.index ["token"], name: "index_players_on_token", unique: true
+    t.check_constraint "(last_played_on IS NULL) = (streak_days = 0)", name: "players_streak_matches_last_played"
+    t.check_constraint "best_streak_days >= streak_days", name: "players_best_streak_at_least_current"
+    t.check_constraint "date(last_played_on) IS last_played_on", name: "players_last_played_on_is_a_date"
     t.check_constraint "length(name) BETWEEN 3 AND 20", name: "players_name_length"
     t.check_constraint "name = trim(name)", name: "players_name_trimmed"
+    t.check_constraint "streak_days >= 0", name: "players_streak_days_not_negative"
+    t.check_constraint "typeof(streak_days) = 'integer' AND typeof(best_streak_days) = 'integer'", name: "players_streak_days_are_integers"
   end
 
   create_table "sessions", force: :cascade do |t|

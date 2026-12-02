@@ -1,4 +1,113 @@
 <% content_for :title, "Mi racha · Rubípticos" %>
 
 <%= render "shared/page_header", title: "Mi racha" %>
-<%= render "shared/coming_soon", message: "Acá vas a ver cuántos días seguidos jugaste, tu mejor racha y tu historial." %>
+
+<% streak = @player.current_streak(@today) %>
+<% bonus_steps = streak_bonus_steps(@player, @today) %>
+<div class="streak-page">
+  <div class="streak-summary">
+    <%# La racha actual, en grande, con lo que conviene hacer hoy. El número va en una
+        casilla tallada, como una respuesta del críptico: llena si la racha está viva,
+        vacía si se cortó o todavía no empezó (el modificador sale de streak_state). %>
+    <div class="card-gem-frame">
+      <section class="card-gem streak-hero streak-hero--<%= streak_state(@player, @today) %>" aria-labelledby="streak-now-title">
+        <span class="card-gem__corner card-gem__corner--tl"></span>
+        <span class="card-gem__corner card-gem__corner--tr"></span>
+        <span class="card-gem__corner card-gem__corner--bl"></span>
+        <span class="card-gem__corner card-gem__corner--br"></span>
+
+        <h2 id="streak-now-title" class="eyebrow">Racha actual</h2>
+        <p class="streak-hero__number">
+          <span class="streak-hero__digits"><%= streak %></span>
+          <span class="streak-hero__unit"><%= streak == 1 ? "día seguido" : "días seguidos" %></span>
+        </p>
+        <p class="streak-hero__status"><%= streak_status(@player, @today) %></p>
+
+        <%# Aunque ya haya jugado hoy, puede seguir sumando puntos con el mismo bonus. %>
+        <%= link_to play_path, class: "btn btn-gem px-4 py-2 d-inline-flex align-items-center gap-2" do %>
+          <i class="bi bi-play-fill" aria-hidden="true"></i> <%= @player.played_today?(@today) ? "Seguir jugando" : "Jugar" %>
+        <% end %>
+      </section>
+    </div>
+
+    <dl class="streak-facts">
+      <div class="streak-facts__item">
+        <dt>Mejor racha</dt>
+        <dd class="streak-facts__value"><%= pluralize(@player.best_streak_days, "día", plural: "días") %></dd>
+      </div>
+      <div class="streak-facts__item">
+        <dt>Bonus de racha hoy</dt>
+        <dd class="streak-facts__value"><%= streak_bonus_today(@player, @today) %></dd>
+        <%# El camino al tope: una casilla por día de racha, numerada como en un crucigrama.
+            role="img" con la frase (en un div: un <dd> no admite otro rol), así el lector
+            de pantalla no lee diez números sueltos. %>
+        <dd class="streak-facts__ladder">
+          <div class="streak-ladder" role="img" aria-label="<%= streak_bonus_steps_label(bonus_steps) %>">
+            <% bonus_steps.each.with_index(1) do |step, day| %>
+              <span class="streak-ladder__step is-<%= step %>">
+                <span class="streak-ladder__number"><%= day %></span>
+                <% if step == :next %><span class="streak-ladder__today">hoy</span><% end %>
+              </span>
+            <% end %>
+          </div>
+        </dd>
+        <dd class="streak-facts__note">Cada día de racha suma 0,05 a tus puntos, hasta ×1,50 a los 10 días.</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="streak-records">
+    <section class="streak-section streak-section--calendar" aria-labelledby="streak-calendar-title">
+      <h2 id="streak-calendar-title" class="streak-section__title">Las últimas <%= StreakCalendar::WEEKS %> semanas</h2>
+      <div class="streak-calendar">
+        <div class="streak-calendar__head" aria-hidden="true">
+          <% %w[Lun Mar Mié Jue Vie Sáb Dom].each do |day_name| %><span><%= day_name %></span><% end %>
+        </div>
+        <%# Una grilla de crucigrama: casillas pegadas con líneas finas y un marco rubí.
+            Cada día lleva su número en la esquina y su frase entera para el lector. %>
+        <div class="streak-calendar__board">
+          <ol class="streak-calendar__days">
+            <% @calendar.weeks.flatten.each_with_index do |day, index| %>
+              <li class="<%= class_names("streak-day", "is-played": day.played, "is-today": day.today, "is-future": day.future) %>"
+                  title="<%= streak_day_label(day) %>">
+                <span class="streak-day__number" aria-hidden="true"><%= streak_day_number(day, first: index.zero?) %></span>
+                <% if day.today %><span class="streak-day__today" aria-hidden="true">hoy</span><% end %>
+                <span class="visually-hidden"><%= streak_day_label(day) %></span>
+              </li>
+            <% end %>
+          </ol>
+        </div>
+        <%# Referencias: cada estado se distingue por la forma (rombito, marco, rayado), no solo por el color. %>
+        <ul class="streak-key">
+          <li><span class="streak-key__swatch is-played" aria-hidden="true"></span> Resolviste al menos un críptico</li>
+          <li><span class="streak-key__swatch is-today" aria-hidden="true"></span> Hoy</li>
+          <li><span class="streak-key__swatch is-future" aria-hidden="true"></span> Todavía no llegó</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="streak-section" aria-labelledby="streak-history-title">
+      <h2 id="streak-history-title" class="streak-section__title">Tus últimas partidas</h2>
+      <% if @recent_games.any? %>
+        <%# Como la lista de definiciones de un crucigrama: el enunciado con su enumeración
+            y, abajo, cómo terminó (rombito lleno si lo resolvió, vacío si se rindió). %>
+        <ol class="streak-history">
+          <% @recent_games.each do |game| %>
+            <li class="streak-history__item">
+              <span class="streak-history__date"><%= l(game.played_on, format: "%-d %b") %></span>
+              <span class="streak-history__clue">
+                <%# &nbsp;: la enumeración no queda sola en un renglón, va con la última palabra. %>
+                <%= game.cryptic.statement %>&nbsp;<span class="enumeration"><%= game.cryptic.enumeration %></span>
+              </span>
+              <span class="<%= class_names("streak-history__result", "is-solved": game.solved?) %>">
+                <%= game.solved? ? "Resuelto" : "Te rendiste" %> · <%= pluralize(game.points, "punto", plural: "puntos") %>
+              </span>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="streak-history__empty">Todavía no terminaste ningún críptico. <%= link_to "Jugá el primero", play_path, class: "site-link" %>.</p>
+      <% end %>
+    </section>
+  </div>
+</div>
