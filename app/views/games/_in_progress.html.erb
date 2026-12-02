@@ -27,8 +27,8 @@
       </div>
     <% end %>
 
-    <%# Pie de la tarjeta: los datos de la partida. Acá van a ir también el cronómetro (#18),
-        las pistas (#14) y el botón de rendirse (#15); cada uno como otro renglón del <dl>. %>
+    <%# Pie de la tarjeta: los datos de la partida. Acá van a ir también el cronómetro (#18)
+        y las pistas (#14); cada uno como otro renglón del <dl>. %>
     <dl class="game-meta">
       <div class="game-meta__item">
         <dt>Intentos</dt>
@@ -47,5 +47,16 @@
         <dd>a las <time datetime="<%= game.started_at.iso8601 %>"><%= l(game.started_at, format: "%H:%M") %></time></dd>
       </div>
     </dl>
+
+    <%# Rendirse (#15): queda a la vista pero en segundo plano, como texto y no como botón
+        lleno, y pide confirmación porque no se puede deshacer. %>
+    <div class="game-surrender">
+      <%= button_to surrender_game_path(game), method: :patch, class: "game-surrender__button",
+            form: { data: { turbo_confirm: "¿Te rendís? Vas a ver la respuesta y la explicación, y este críptico suma 0 puntos." } } do %>
+        <i class="bi bi-flag" aria-hidden="true"></i>
+        <span>Rendirse</span>
+      <% end %>
+      <span class="game-surrender__note">Ves la respuesta y sumás 0 puntos.</span>
+    </div>
   <% end %>
 </div>

@@ -54,9 +54,11 @@ Rails.application.routes.draw do
   get "jugar", to: "games#new", as: :play
   # /partidas/:id: la partida. PATCH /partidas/:id/empezar: botón Jugar (arranca el reloj).
   # POST /partidas/:id/responder: un intento de respuesta (#13).
+  # PATCH /partidas/:id/rendirse: botón Rendirse (#15).
   resources :games, path: "partidas", only: %i[ create show ] do
     patch :start, on: :member, path: "empezar"
     post :answer, on: :member, path: "responder"
+    patch :surrender, on: :member, path: "rendirse"
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
