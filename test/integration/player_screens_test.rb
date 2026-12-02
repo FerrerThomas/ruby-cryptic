@@ -152,6 +152,14 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
     assert_equal "token-de-pedrito", pedrito.token
   end
 
+  test "un HEAD también recuerda a dónde volver (Rails lo atiende como un GET)" do
+    head edit_player_path
+    assert_redirected_to new_player_path
+
+    post player_path, params: { player: { name: "Lucía" } }
+    assert_redirected_to edit_player_url
+  end
+
   test "solo vuelve a páginas pedidas con GET después de elegir nombre" do
     patch player_path, params: { player: { name: "Algo" } }
     assert_redirected_to new_player_path

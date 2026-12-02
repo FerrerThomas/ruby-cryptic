@@ -31,7 +31,9 @@ module PlayerIdentification
     def require_player
       return if current_player
 
-      session[:return_to_after_choosing_name] = request.url if request.get?
+      # Solo pedidos que leen (GET, y HEAD que Rails atiende con la misma acción): volver
+      # después a un POST o un DELETE no tendría sentido.
+      session[:return_to_after_choosing_name] = request.url if request.get? || request.head?
       redirect_to new_player_path, notice: "Primero elegí un nombre para jugar."
     end
 
