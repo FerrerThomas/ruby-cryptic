@@ -16,11 +16,12 @@ class Player < ApplicationRecord
   # Sus partidas. Si se borrara el jugador, se van con él.
   has_many :games, dependent: :destroy
 
-  # "Sin espacios al principio ni al final": se sacan antes de validar y guardar.
-  normalizes :name, with: ->(name) { name.strip }
+  # "Sin espacios al principio ni al final": se sacan antes de validar y guardar (ver clean_name).
+  normalizes :name, with: ->(name) { clean_name(name) }
 
   # allow_blank: si está vacío alcanza con el error de presence, sin sumar "es demasiado corto".
-  validates :name, presence: true, length: { in: NAME_LENGTH, allow_blank: true }
+  validates :name, presence: true, length: { in: NAME_LENGTH, allow_blank: true },
+                   format: { without: /[[:cntrl:]]/, message: "no puede tener saltos de línea ni caracteres especiales" }
   validate :name_not_taken
   validates :blocked, inclusion: { in: [ true, false ] }
 
@@ -50,9 +51,28 @@ class Player < ApplicationRecord
     where(normalized_name: normalize_name(name)).where.not(id: except).exists?
   end
 
-  # downcase de Ruby entiende Unicode: "ÑANDÚ" → "ñandú".
+  # El nombre como se guarda. Saca los espacios de los bordes, también los que strip no
+  # ve (el espacio duro U+00A0 y otros espacios Unicode), así "Pedrito" con un espacio
+  # invisible no pasa por otro jugador. NFC: "ú" queda como una sola letra aunque llegue
+  # como u + tilde, para que "Ñandú" no pueda existir dos veces.
+  def self.clean_name(name)
+    name.to_s.unicode_normalize(:nfc).gsub(/\A[[:space:]]+|[[:space:]]+\z/, "")
+  end
+
+  # Para comparar sin distinguir mayúsculas. downcase de Ruby entiende Unicode: "ÑANDÚ" → "ñandú".
   def self.normalize_name(name)
-    name.to_s.strip.downcase
+    clean_name(name).downcase
+  end
+
+  # Guarda el jugador. Si otro tomó el mismo nombre en el mismo instante, las dos
+  # validaciones pasan y el índice único de la base frena al segundo con
+  # RecordNotUnique: acá se convierte en el mismo error de "nombre en uso" que da
+  # la validación, en vez de un error 500.
+  def save_with_unique_name
+    save
+  rescue ActiveRecord::RecordNotUnique
+    add_name_taken_error(blocked_owner: false)
+    false
   end
 
   def to_s = name
@@ -68,9 +88,11 @@ class Player < ApplicationRecord
       return if name.blank?
 
       owner = self.class.where.not(id: id).find_by(normalized_name: self.class.normalize_name(name))
-      return unless owner
+      add_name_taken_error(blocked_owner: owner.blocked?) if owner
+    end
 
-      if owner.blocked?
+    def add_name_taken_error(blocked_owner:)
+      if blocked_owner
         errors.add(:name, :taken, message: "no está disponible. Elegí otro")
       else
         errors.add(:name, :taken, message: "ya está en uso. Probá con «#{self.class.suggest_name(name, except: id)}»")
