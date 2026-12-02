@@ -100,4 +100,13 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     assert_select "nav.site-nav", count: 0
     assert_select "head script", text: /localStorage/, count: 0
   end
+
+  test "la portada lleva a jugar y ya no dice que es próximamente" do
+    get root_path
+
+    assert_select ".home__actions a.btn-gem[href=?]", play_path, text: /Jugar/
+    assert_select ".home__actions a[href=?]", instructions_path
+    assert_select ".coming-soon", 0
+    assert_no_match "Próximamente", response.body
+  end
 end
