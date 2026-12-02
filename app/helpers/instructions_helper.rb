@@ -89,7 +89,7 @@ module InstructionsHelper
   end
 
   def streak_factor_for(days)
-    sample_calculator(streak_days: days).streak_factor
+    ScoreCalculator.streak_factor_for(days)
   end
 
   # Cuántos días de racha hacen falta para el bonus máximo: (1,50 - 1) / 0,05 = 10.
@@ -107,7 +107,7 @@ module InstructionsHelper
       end
     end
 
-    def sample_calculator(hints_used: 0, streak_days: 0)
-      ScoreCalculator.new(cryptic_type: nil, difficulty: nil, elapsed_seconds: 0, hints_used: hints_used, streak_days: streak_days)
+    def sample_calculator(hints_used: 0)
+      ScoreCalculator.new(cryptic_type: nil, difficulty: nil, elapsed_seconds: 0, hints_used: hints_used, streak_days: 0)
     end
 end
