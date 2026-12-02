@@ -1,4 +1,256 @@
 <% content_for :title, "Cómo se juega · Rubípticos" %>
 
 <%= render "shared/page_header", title: "Cómo se juega" %>
-<%= render "shared/coming_soon", message: "Acá vas a aprender qué es un críptico, cómo se resuelve y cómo se suman los puntos." %>
+
+<div class="howto">
+  <%# Sumario: en escritorio queda fijo al costado mientras se lee; en el celular va
+      arriba, compacto en dos columnas, para no obligar a bajar mucho antes de empezar. %>
+  <nav class="howto-index" aria-label="En esta página">
+    <p class="eyebrow howto-index__title">En esta página</p>
+    <ol>
+      <li><a href="#que-es">Qué es un críptico</a></li>
+      <li><a href="#partes">Sus partes</a></li>
+      <li><a href="#paso-a-paso">Cómo se resuelve</a></li>
+      <li><a href="#tipos">Tipos de juego de palabras</a></li>
+      <li><a href="#partida">Una partida</a></li>
+      <li><a href="#pistas">Las pistas</a></li>
+      <li><a href="#puntaje">El puntaje</a></li>
+      <li><a href="#racha">La racha</a></li>
+    </ol>
+  </nav>
+
+  <div class="howto-body">
+    <section id="que-es" class="howto-section" aria-labelledby="que-es-title">
+      <%= howto_section_title "Qué es un críptico", id: "que-es-title" %>
+      <p>Un críptico es una frase que lleva dos veces a la misma palabra: una vez por su significado y otra por un juego de palabras. Nacieron en los crucigramas británicos (<i lang="en">cryptic crosswords</i>) y cada uno se juega suelto: leés el enunciado y escribís la palabra que esconde.</p>
+      <p>La gracia es que la frase se lee como algo normal, con sentido, pero hay que leerla como si fueran instrucciones.</p>
+      <% if @parts_example %>
+        <%# La pieza central de la página: el críptico desarmado como una lámina de anatomía,
+            con el nombre de cada parte escrito debajo. Es la misma tarjeta tallada del
+            críptico de muestra de la portada, para que se reconozca. %>
+        <figure class="howto-anatomy card-gem-frame">
+          <div class="card-gem howto-anatomy__card">
+            <span class="card-gem__corner card-gem__corner--tl"></span>
+            <span class="card-gem__corner card-gem__corner--tr"></span>
+            <span class="card-gem__corner card-gem__corner--bl"></span>
+            <span class="card-gem__corner card-gem__corner--br"></span>
+
+            <p class="howto-anatomy__clue">
+              <%= clue_with_parts(@parts_example, labeled: true) %>
+              <span class="howto-part"><span class="enumeration"><%= @parts_example.enumeration %></span><span class="howto-part__label" aria-hidden="true">enumeración</span></span>
+            </p>
+            <figcaption>
+              <details class="howto-reveal">
+                <summary>Ver la respuesta</summary>
+                <div class="howto-reveal__body">
+                  <%= answer_tiles(@parts_example.answer) %>
+                  <p><strong><%= @parts_example.answer %></strong>. <%= @parts_example.explanation %></p>
+                </div>
+              </details>
+            </figcaption>
+          </div>
+        </figure>
+      <% end %>
+    </section>
+
+    <section id="partes" class="howto-section" aria-labelledby="partes-title">
+      <%= howto_section_title "Sus partes", id: "partes-title" %>
+      <%# Cada término se escribe con la misma marca que tiene en el enunciado: así esta
+          lista funciona también como la leyenda de la lámina de arriba. %>
+      <dl class="howto-parts">
+        <div>
+          <dt><mark class="howto-mark howto-mark--definicion">Definición</mark></dt>
+          <dd>Un sinónimo o descripción de la respuesta. Siempre está al principio o al final del enunciado.<% if @parts_example %> En el ejemplo: «<%= @parts_example.definitions.first %>».<% end %></dd>
+        </div>
+        <div>
+          <dt><mark class="howto-mark howto-mark--indicador">Indicador</mark></dt>
+          <dd>La palabra que dice qué operación hacer.<% if @parts_example %> En el ejemplo: «<%= @parts_example.indicators.first %>».<% end %></dd>
+        </div>
+        <div>
+          <dt><mark class="howto-mark howto-mark--material">Material</mark></dt>
+          <dd>Las letras o palabras sobre las que se opera.<% if @parts_example %> En el ejemplo: «<%= @parts_example.material.first %>».<% end %></dd>
+        </div>
+        <div>
+          <dt>Enumeración <span class="enumeration"><%= @parts_example&.enumeration || "(5)" %></span></dt>
+          <dd>La cantidad de letras de la respuesta, entre paréntesis. Las tildes no cuentan.</dd>
+        </div>
+      </dl>
+      <p>La definición sola ya alcanzaría para adivinar, pero suele ser ambigua. El juego de palabras es lo que confirma cuál es: cuando las dos lecturas llevan a la misma palabra, la respuesta es segura.</p>
+    </section>
+
+    <section id="paso-a-paso" class="howto-section" aria-labelledby="pasos-title">
+      <%= howto_section_title "Cómo se resuelve, paso a paso", id: "pasos-title" %>
+      <% if @steps_example %>
+        <p class="howto-clue"><%= clue_with_parts(@steps_example) %> <span class="enumeration"><%= @steps_example.enumeration %></span></p>
+        <%# Los pasos sí son una secuencia: van numerados en casillas talladas, unidas por un hilo. %>
+        <ol class="howto-steps howto-steps--lead">
+          <li><strong>Buscá la definición en una punta.</strong> Al final dice «<%= @steps_example.definitions.first %>»: la respuesta es eso, con <%= @steps_example.enumeration.delete("()") %> letras.</li>
+          <li><strong>Buscá el indicador.</strong> «<%= @steps_example.indicators.first %>» sugiere que algo va dentro de otra cosa: es un contenedor.</li>
+          <li><strong>Identificá el material.</strong> Lo que se mete es «<%= @steps_example.material.first %>». Lo que lo contiene es «<%= @steps_example.material.last %>», que hay que traducir a una palabra.</li>
+          <li><strong>Hacé la operación.</strong> <%= @steps_example.explanation %></li>
+          <li><strong>Comprobá.</strong> <%= @steps_example.answer %> es <%= @steps_example.definitions.first %> y tiene <%= @steps_example.enumeration.delete("()") %> letras: las dos lecturas coinciden.</li>
+        </ol>
+      <% else %>
+        <%# Sin el ejemplo (si se pareciera a un críptico del juego), los mismos pasos en general. %>
+        <ol class="howto-steps howto-steps--lead">
+          <li><strong>Buscá la definición en una punta.</strong> Está al principio o al final del enunciado.</li>
+          <li><strong>Buscá el indicador.</strong> La palabra que dice qué operación hacer.</li>
+          <li><strong>Identificá el material.</strong> Las letras o palabras sobre las que se opera; a veces hay que traducirlas a un sinónimo.</li>
+          <li><strong>Hacé la operación.</strong> La que pide el indicador.</li>
+          <li><strong>Comprobá.</strong> La palabra tiene que cumplir la definición y tener las letras de la enumeración.</li>
+        </ol>
+      <% end %>
+      <p>Las palabras de unión como «da», «es» o «para» solo conectan las dos partes del enunciado.</p>
+    </section>
+
+    <section id="tipos" class="howto-section" aria-labelledby="tipos-title">
+      <%= howto_section_title "Tipos de juego de palabras", id: "tipos-title" %>
+      <p>Cada críptico del juego es de uno de estos tipos. Al jugar no se muestra cuál: pedirlo es la primera pista. Todos estos ejemplos son inventados para esta página: ninguno está entre los crípticos que vas a jugar.</p>
+      <%# Un glosario, no una grilla de tarjetas: cada tipo es una entrada de diccionario
+          (el nombre, qué se hace y sus indicadores) con su ejemplo citado al lado. %>
+      <ol class="howto-types">
+        <% @examples.each do |example| %>
+          <li class="howto-type" id="tipo-<%= example.type_key.dasherize %>">
+            <div class="howto-type__entry">
+              <h3 class="howto-type__name"><%= example.name %></h3>
+              <p class="howto-type__what"><%= example.what %></p>
+              <p class="howto-type__hints"><span class="howto-type__hints-label">Indicadores típicos:</span> <%= example.hints %></p>
+            </div>
+            <div class="howto-type__example">
+              <% if @visible_types.include?(example.type_key) %>
+                <p class="howto-type__clue"><%= example.statement %> <span class="enumeration"><%= example.enumeration %></span></p>
+                <details class="howto-reveal howto-type__answer">
+                  <summary>Ver la respuesta</summary>
+                  <div class="howto-reveal__body">
+                    <%= answer_tiles(example.answer) %>
+                    <p><strong><%= example.answer %></strong>. <%= example.explanation %></p>
+                  </div>
+                </details>
+              <% else %>
+                <p class="howto-type__unavailable">Por ahora no hay ejemplo de este tipo: se parecía a un críptico del juego.</p>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ol>
+      <h3 class="howto-subtitle">Convenciones del castellano</h3>
+      <ul class="howto-list">
+        <li>«Uno» puede valer I, el uno en números romanos.</li>
+        <li>Norte, sur, este y oeste valen N, S, E y O.</li>
+        <li>La puntuación suele ser engañosa: se puede ignorar.</li>
+      </ul>
+    </section>
+
+    <section id="partida" class="howto-section" aria-labelledby="partida-title">
+      <%= howto_section_title "Una partida", id: "partida-title" %>
+      <ol class="howto-steps">
+        <li>Elegís una dificultad: <%= @difficulties.map(&:name).to_sentence(last_word_connector: " o ", two_words_connector: " o ") %>.</li>
+        <li>Te toca al azar un críptico de esa dificultad que todavía no jugaste.</li>
+        <li>Al apretar <strong>Jugar</strong> arranca el reloj y ves el enunciado con su enumeración.</li>
+        <li>Tenés hasta <%= Game::MAX_ATTEMPTS %> intentos para escribir la respuesta. Se compara sin tildes, sin mayúsculas y sin espacios ni signos<% if (spellings = answer_spellings(@visible_examples)) %>: <%= spellings %> son lo mismo<% end %>. La Ñ sí se distingue de la N<% if (enye = enye_example(@visible_examples)) %>: <%= enye %><% end %>.</li>
+        <li>Si acertás, ves tu tiempo, tus puntos y la explicación, y se actualiza tu racha.</li>
+        <li>Si te trabás, podés pedir pistas, o apretar <strong>Rendirse</strong>: ves la respuesta y la explicación, y sumás 0 puntos.</li>
+      </ol>
+      <p>No hay tiempo límite. Si cerrás la pestaña, la partida sigue abierta y el reloj sigue corriendo: al volver, retomás la misma. Cada críptico se juega una sola vez, y el tiempo lo mide siempre el servidor.</p>
+    </section>
+
+    <section id="pistas" class="howto-section" aria-labelledby="pistas-title">
+      <%= howto_section_title "Las pistas", id: "pistas-title" %>
+      <p>Podés pedir hasta <%= ScoreCalculator::MAX_HINTS %>, siempre en este orden:</p>
+      <ol class="howto-steps">
+        <li><strong>Tipo:</strong> el tipo de juego de palabras, por ejemplo «Anagrama».</li>
+        <li><strong>Definición:</strong> se resalta la parte que es definición.</li>
+        <li><strong>Indicador y material:</strong> se resaltan el indicador y el material.</li>
+        <li><strong>Ayuda:</strong> un texto que te orienta hacia la respuesta.</li>
+      </ol>
+      <p>Cada pista le resta <%= score_factor(ScoreCalculator::HINT_PENALTY) %> al factor de pistas de tu puntaje:</p>
+      <div class="howto-table-wrap">
+        <table class="howto-table">
+          <caption class="visually-hidden">Factor de pistas según cuántas pediste</caption>
+          <tr><th scope="row">Pistas</th><% (0..ScoreCalculator::MAX_HINTS).each do |hints| %><td><%= hints %></td><% end %></tr>
+          <tr><th scope="row">Factor</th><% (0..ScoreCalculator::MAX_HINTS).each do |hints| %><td><%= score_factor(hints_factor_for(hints)) %></td><% end %></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="puntaje" class="howto-section" aria-labelledby="puntaje-title">
+      <%= howto_section_title "El puntaje", id: "puntaje-title" %>
+      <p>Gana más quien resuelve más rápido, con menos pistas y sin cortar la racha.</p>
+      <%# La fórmula como una ecuación tipográfica. Cada factor lleva el número de su
+          apartado (1. Base, 2. Tiempo...) y es un link a él. %>
+      <p class="howto-equation">
+        <span class="howto-equation__result">puntos</span>
+        <span class="howto-equation__op">=</span>
+        <a href="#puntaje-base" class="howto-equation__term">base<sup aria-hidden="true">1</sup></a>
+        <span class="howto-equation__op">×</span>
+        <a href="#puntaje-tiempo" class="howto-equation__term">tiempo<sup aria-hidden="true">2</sup></a>
+        <span class="howto-equation__op">×</span>
+        <a href="#puntaje-pistas" class="howto-equation__term">pistas<sup aria-hidden="true">3</sup></a>
+        <span class="howto-equation__op">×</span>
+        <a href="#puntaje-racha" class="howto-equation__term">racha<sup aria-hidden="true">4</sup></a>
+      </p>
+      <p>El resultado se redondea al entero más cercano. Un críptico resuelto da como mínimo <%= ScoreCalculator::MIN_POINTS %> puntos; rendirse da <%= ScoreCalculator::SURRENDER_POINTS %>. El críptico del día multiplica sus puntos por <%= ScoreCalculator::DAILY_FACTOR %>.</p>
+
+      <h3 id="puntaje-base" class="howto-subtitle"><span class="howto-subtitle__number">1.</span> Base</h3>
+      <p>Los puntos del tipo de críptico por el multiplicador de su dificultad. Hoy están así:</p>
+      <div class="howto-table-wrap">
+        <table class="howto-table">
+          <caption class="visually-hidden">Multiplicador y tiempo de referencia de cada dificultad</caption>
+          <thead><tr><th scope="col">Dificultad</th><th scope="col">Multiplicador</th><th scope="col">Tiempo de referencia</th></tr></thead>
+          <tbody>
+            <% @difficulties.each do |difficulty| %>
+              <tr><th scope="row"><%= difficulty.name %></th><td>×<%= score_number(difficulty.multiplier) %></td><td><%= difficulty.reference_seconds %> segundos</td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <details class="howto-reveal howto-more">
+        <summary>Ver los puntos de cada tipo</summary>
+        <ul class="howto-points">
+          <% @cryptic_types.each do |type| %>
+            <li><span><%= type.name %></span> <span><%= type.points %> puntos</span></li>
+          <% end %>
+        </ul>
+      </details>
+
+      <h3 id="puntaje-tiempo" class="howto-subtitle"><span class="howto-subtitle__number">2.</span> Tiempo</h3>
+      <p>Si resolvés dentro del tiempo de referencia de la dificultad, el factor es 1. Si tardás más, es el tiempo de referencia dividido lo que tardaste: el doble de tiempo, la mitad de factor. Nunca baja de <%= score_factor(ScoreCalculator::MIN_TIME_FACTOR) %>, aunque tardes horas.</p>
+
+      <h3 id="puntaje-pistas" class="howto-subtitle"><span class="howto-subtitle__number">3.</span> Pistas</h3>
+      <p>Cada pista resta <%= score_factor(ScoreCalculator::HINT_PENALTY) %>, como en la tabla de <a href="#pistas" class="site-link">las pistas</a>.</p>
+
+      <h3 id="puntaje-racha" class="howto-subtitle"><span class="howto-subtitle__number">4.</span> Racha</h3>
+      <p>Cada día de racha suma <%= score_factor(ScoreCalculator::STREAK_BONUS_PER_DAY) %>, hasta ×<%= score_factor(ScoreCalculator::MAX_STREAK_FACTOR) %> a los <%= streak_days_to_max %> días. Se cuenta el día de hoy, así que todos los crípticos que resolvés en un mismo día tienen el mismo bonus.</p>
+      <div class="howto-table-wrap">
+        <table class="howto-table">
+          <caption class="visually-hidden">Factor de racha según los días</caption>
+          <tr><th scope="row">Días de racha</th><% [ 1, 2, 4, streak_days_to_max ].each do |days| %><td><%= days == streak_days_to_max ? "#{days} o más" : days %></td><% end %></tr>
+          <tr><th scope="row">Factor</th><% [ 1, 2, 4, streak_days_to_max ].each do |days| %><td><%= score_factor(streak_factor_for(days)) %></td><% end %></tr>
+        </table>
+      </div>
+
+      <% if (example = @score_example) %>
+        <%# El ejemplo como una cuenta hecha a mano: cada factor en su renglón y el total
+            abajo, en una placa de rubí (la misma talla que las casillas de la respuesta). %>
+        <div class="howto-worked">
+          <h3 class="howto-subtitle">Un ejemplo</h3>
+          <p>Un críptico <%= example.difficulty.name.downcase %> de un tipo que vale <%= example.cryptic_type.points %> puntos, resuelto en <%= example.elapsed_seconds.to_i %> segundos con <%= pluralize(example.hints_used, "pista", plural: "pistas") %>, por alguien que con hoy lleva <%= example.streak_days %> días de racha:</p>
+          <ul class="howto-worked__lines">
+            <li><strong>Base:</strong> <span><%= example.cryptic_type.points %> × <%= score_number(example.difficulty.multiplier) %> = <%= score_number(example.base) %></span></li>
+            <li><strong>Tiempo:</strong> <span><%= time_factor_explanation(example) %></span></li>
+            <li><strong>Pistas:</strong> <span><%= score_factor(example.hints_factor) %></span></li>
+            <li><strong>Racha:</strong> <span>1 + <%= score_factor(ScoreCalculator::STREAK_BONUS_PER_DAY) %> × <%= example.streak_days %> = <%= score_factor(example.streak_factor) %></span></li>
+          </ul>
+          <p class="howto-formula"><span><%= score_number(example.base) %> × <%= score_factor(example.time_factor) %> × <%= score_factor(example.hints_factor) %> × <%= score_factor(example.streak_factor) %> =</span> <strong><%= pluralize(example.points, "punto", plural: "puntos") %></strong></p>
+        </div>
+        <p>Los puntos se guardan al resolver: si después cambia la configuración, las partidas ya jugadas no se recalculan.</p>
+      <% end %>
+    </section>
+
+    <section id="racha" class="howto-section" aria-labelledby="racha-title">
+      <%= howto_section_title "La racha", id: "racha-title" %>
+      <p>Son los días seguidos (en hora argentina) en los que resolviste al menos un críptico; rendirse no cuenta. Se cuenta incluyendo hoy, y si pasa un día entero sin que resuelvas ninguno, la racha se corta y vuelve a empezar. Tu mejor racha queda guardada.</p>
+      <p>Tu racha, tu mejor racha y tus últimas partidas están en <%= link_to "Mi racha", streak_path, class: "site-link" %>.</p>
+    </section>
+  </div>
+</div>
