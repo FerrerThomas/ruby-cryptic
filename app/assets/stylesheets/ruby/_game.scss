@@ -494,3 +494,112 @@
     font-size: .875rem;
   }
 }
+
+// --- Pistas (#14) ---
+// El frame del enunciado ocupa su renglón entero (turbo-frame es inline por defecto).
+turbo-frame[id^="clue_game_"] {
+  display: block;
+}
+
+// Debajo del enunciado, como las notas al pie de un libro de acertijos: el nombre de
+// cada pista en itálica de la serif (igual que los <dt> de .game-meta) y su texto al lado.
+.game-hints {
+  margin: -.75rem 0 1.75rem;
+
+  &__list {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--site-hairline);
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+    gap: .25rem 1rem;
+    padding: .55rem 0;
+    border-bottom: 1px solid var(--site-hairline);
+
+    // Entra solo la última: la que acaba de pedir.
+    &:last-child {
+      animation: game-hint-in .35s ease-out both;
+    }
+
+    @media (max-width: 575.98px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__title {
+    color: var(--site-accent);
+    font-family: $font-serif;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  &__text {
+    min-width: 0;
+  }
+
+  &__ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+  }
+
+  // Acción secundaria, como Rendirse, pero en el color del sitio: pedir ayuda es parte
+  // del juego, no una salida.
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--site-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--site-line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .3em;
+    transition: text-decoration-color .15s ease;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--site-accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    &:disabled {
+      opacity: .7;
+    }
+  }
+
+  &__cost,
+  &__done {
+    color: var(--site-muted);
+    font-size: .875rem;
+  }
+
+  &__done {
+    margin: 0;
+  }
+}
+
+@keyframes game-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-hints__item:last-child {
+    animation: none;
+  }
+}

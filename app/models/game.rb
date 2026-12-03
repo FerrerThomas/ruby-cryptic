@@ -7,6 +7,7 @@
 #   game.attempts_left                            # => 5
 #   game.submit_answer!("Mate")                   # => :solved (o :wrong, :out_of_attempts)
 #   game.surrender!                               # => true: se rindió, 0 puntos
+#   game.take_hint!                               # => :taken (la siguiente pista)
 #
 # Estados:
 #   pending      asignado, todavía no apretó Jugar (no ve el enunciado)
@@ -88,6 +89,39 @@ class Game < ApplicationRecord
         :wrong
       end
     end
+  end
+
+  # Las pistas escalonadas (#14), siempre en este orden. Con hints_used = 2 ya vio
+  # el tipo y la definición. Cada una resta puntos (ver ScoreCalculator).
+  HINTS = %i[ type definition wordplay help ].freeze
+
+  # Pide la siguiente pista. Devuelve:
+  #
+  #   :taken        la sumó: hints_used ahora dice cuántas vio
+  #   :no_more      ya vio las cuatro
+  #   :not_playing  la partida no está en curso
+  #
+  # with_lock: un doble clic no cobra dos pistas.
+  def take_hint!
+    with_lock do
+      return :not_playing unless in_progress?
+      return :no_more unless hints_left.positive?
+
+      update!(hints_used: hints_used + 1)
+      :taken
+    end
+  end
+
+  # ¿Ya vio esta pista? Terminada la partida se ve todo: la respuesta ya no es secreta.
+  #
+  #   game.hint_revealed?(:definition) # => true si pidió 2 pistas o más
+  def hint_revealed?(hint)
+    finished? || HINTS.index(hint) < hints_used
+  end
+
+  # La próxima pista que puede pedir, o nil si ya las vio todas.
+  def next_hint
+    HINTS[hints_used] if hints_left.positive?
   end
 
   # Botón Rendirse (#15): revela la respuesta y la explicación y suma 0 puntos.

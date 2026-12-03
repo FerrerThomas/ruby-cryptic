@@ -1,14 +1,12 @@
-<%# En curso: enunciado, enumeración y el formulario de respuesta.
-    Nunca la respuesta, la explicación ni las pistas: cada intento se valida en el servidor.
+<%# En curso: enunciado, enumeración, pistas y el formulario de respuesta.
+    Nunca la respuesta ni la explicación (cada intento se valida en el servidor), y de
+    las pistas solo las que pidió (games/clue).
     Las casillas vacías salen de la enumeración: «(2, 5)» son 2 + 5 casillas. %>
 <% words = cryptic.enumeration.to_s.scan(/\d+/).map { |size| Array.new(size.to_i.clamp(1, 30)) } %>
 
 <div class="game-layout game-layout--single">
   <%= render layout: "games/card", locals: { eyebrow: eyebrow } do %>
-    <p class="game-clue">
-      <%= cryptic.statement %>
-      <span class="enumeration"><%= cryptic.enumeration %></span>
-    </p>
+    <%= render "games/clue", game: game, cryptic: cryptic %>
 
     <% if words.any? %>
       <%= render "games/tiles", words: words %>
@@ -27,8 +25,8 @@
       </div>
     <% end %>
 
-    <%# Pie de la tarjeta: los datos de la partida. Acá van a ir también el cronómetro (#18)
-        y las pistas (#14); cada uno como otro renglón del <dl>. %>
+    <%# Pie de la tarjeta: los datos de la partida. Acá va a ir también el cronómetro (#18),
+        como otro renglón del <dl>. %>
     <dl class="game-meta">
       <div class="game-meta__item">
         <dt>Intentos</dt>

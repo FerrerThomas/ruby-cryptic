@@ -318,6 +318,96 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Fácil", response.body
   end
 
+  # --- Pistas (#14) ---
+
+  test "en curso hay un botón para pedir la primera pista, dentro del Turbo Frame" do
+    game = start_game
+    get game_path(game)
+
+    assert_select "turbo-frame#?", "clue_game_#{game.id}" do
+      assert_select "form[action=?]", hint_game_path(game) do
+        assert_select "button", text: /Pedir pista 1 de 4/
+      end
+    end
+  end
+
+  test "sin pedir pistas no se ve ninguna" do
+    game = start_game
+    get game_path(game)
+
+    assert_no_match cryptic_types(:oculta).name, response.body
+    assert_no_match cryptics(:mate).help_text, response.body
+    assert_select "mark", count: 0
+  end
+
+  test "pista 1: el tipo" do
+    game = start_game
+
+    post hint_game_path(game)
+    assert_redirected_to game_path(game)
+    assert_equal 1, game.reload.hints_used
+
+    follow_redirect!
+    assert_select ".game-hints__item--type", text: /Oculta/
+    assert_select "mark", count: 0
+    assert_select "button", text: /Pedir pista 2 de 4/
+  end
+
+  test "pista 2: la definición queda marcada en el enunciado" do
+    game = start_game(hints_used: 1)
+
+    post hint_game_path(game)
+    follow_redirect!
+
+    assert_select "mark.howto-mark--definicion", text: "la infusión argentina"
+    assert_select "mark.howto-mark--indicador", count: 0
+    assert_select "mark.howto-mark--material", count: 0
+  end
+
+  test "pista 3: se marcan el indicador y el material" do
+    game = start_game(hints_used: 2)
+
+    post hint_game_path(game)
+    follow_redirect!
+
+    assert_select "mark.howto-mark--definicion", text: "la infusión argentina"
+    assert_select "mark.howto-mark--indicador", text: "esconde"
+    assert_select "mark.howto-mark--material", text: "cama tejida"
+    assert_no_match cryptics(:mate).help_text, response.body
+  end
+
+  test "pista 4: la ayuda, y ya no se pueden pedir más" do
+    game = start_game(hints_used: 3)
+
+    post hint_game_path(game)
+    follow_redirect!
+
+    assert_match cryptics(:mate).help_text, response.body
+    assert_select "form[action=?]", hint_game_path(game), count: 0
+    assert_match "Ya viste las 4 pistas", response.body
+  end
+
+  test "las pistas nunca revelan la respuesta ni la explicación" do
+    game = start_game(hints_used: 3)
+
+    post hint_game_path(game)
+    follow_redirect!
+
+    assert_no_match cryptics(:mate).explanation, response.body
+    assert_no_match(/MATE/, response.body)
+  end
+
+  test "no se piden pistas en una partida sin empezar ni en la de otro jugador" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    sign_in_player(@player)
+
+    post hint_game_path(game)
+    assert_equal 0, game.reload.hints_used
+
+    post hint_game_path(games(:pedrito_mate))
+    assert_response :not_found
+  end
+
   # --- Menú ---
 
   test "«Jugar» queda marcado en /jugar y en la partida" do
@@ -347,6 +437,15 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    # Una partida de MATE en curso del jugador del test, con la sesión iniciada.
+    def start_game(hints_used: 0)
+      game = @player.games.create!(cryptic: cryptics(:mate))
+      game.start!
+      game.update!(hints_used: hints_used) if hints_used.positive?
+      sign_in_player(@player)
+      game
+    end
+
     # Crea un críptico sin pasar por las validaciones del juego de palabras.
     def create_cryptic(source_id, difficulty, active: true)
       Cryptic.new(
