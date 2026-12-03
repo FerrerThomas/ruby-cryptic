@@ -34,7 +34,9 @@ module PlayerIdentification
       # Solo pedidos que leen (GET, y HEAD que Rails atiende con la misma acción): volver
       # después a un POST o un DELETE no tendría sentido.
       session[:return_to_after_choosing_name] = request.url if request.get? || request.head?
-      redirect_to new_player_path, notice: "Primero elegí un nombre para jugar."
+      # alert y no notice: es un aviso de que falta algo (se muestra con el triángulo de
+      # advertencia), no la confirmación de algo que salió bien (verde con tilde).
+      redirect_to new_player_path, alert: "Primero elegí un nombre para jugar."
     end
 
     def after_choosing_name_url

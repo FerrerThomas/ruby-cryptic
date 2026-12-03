@@ -1,4 +1,71 @@
 <% content_for :title, "Tabla de posiciones · Rubípticos" %>
 
 <%= render "shared/page_header", title: "Tabla de posiciones" %>
-<%= render "shared/coming_soon", message: "Acá vas a ver quién suma más puntos esta semana, en el histórico y las mejores rachas." %>
+
+<% board = @leaderboard %>
+<nav class="leaderboard-tabs" aria-label="Pestañas de la tabla">
+  <% Leaderboard::TABS.each do |key, label| %>
+    <%# «Mejores rachas» no se filtra por dificultad: su link no la lleva. %>
+    <%= leaderboard_link label, tab: key, difficulty: (board.difficulty if key != "rachas"), active: board.tab == key %>
+  <% end %>
+</nav>
+
+<%# El filtro por dificultad es solo para las pestañas de puntos (enunciado). Las opciones
+    van pegadas, como casillas de un crucigrama; la elegida lleva el borde rubí. %>
+<% if board.points_tab? %>
+  <nav class="leaderboard-filter" aria-label="Filtrar por dificultad">
+    <span class="leaderboard-filter__label">Dificultad</span>
+    <div class="leaderboard-filter__options">
+      <%= leaderboard_link "Todas", tab: board.tab, active: board.difficulty.nil? %>
+      <% @difficulties.each do |difficulty| %>
+        <%= leaderboard_link difficulty.name, tab: board.tab, difficulty: difficulty, active: board.difficulty == difficulty %>
+      <% end %>
+    </div>
+  </nav>
+<% end %>
+
+<% if board.rows.empty? %>
+  <p class="leaderboard-empty">
+    <% if board.points_tab? %>
+      Todavía nadie resolvió un críptico<%= " de dificultad #{board.difficulty.name.downcase}" if board.difficulty %><%= " esta semana" if board.tab == "semana" %>.
+    <% else %>
+      Todavía nadie resolvió un críptico.
+    <% end %>
+  </p>
+<% else %>
+  <%# tabindex: en el celular la tabla se desplaza adentro de este recuadro, y así también
+      se puede mover con las flechas del teclado. %>
+  <div class="leaderboard-scroll" tabindex="0" role="region" aria-label="Tabla de posiciones">
+    <table class="<%= class_names("leaderboard", board.points_tab? ? "leaderboard--by-points" : "leaderboard--by-streak") %>">
+      <caption class="visually-hidden">
+        <%= Leaderboard::TABS[board.tab] %><%= ", dificultad #{board.difficulty.name.downcase}" if board.difficulty %>:
+        <%= board.points_tab? ? "ordenada por puntos y, si empatan, por menor tiempo promedio" : "ordenada por racha actual y después por mejor racha" %>
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Posición</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Puntos</th>
+          <th scope="col">Resueltos</th>
+          <th scope="col">Tiempo promedio</th>
+          <th scope="col">Sin pistas</th>
+          <th scope="col">Racha actual</th>
+          <th scope="col">Mejor racha</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% board.top.each do |row| %>
+          <%= render "row", row: row %>
+        <% end %>
+      </tbody>
+      <%# Si el jugador actual no está entre los primeros 20, su posición va al pie. %>
+      <% if @current_row && @current_row.position > Leaderboard::TOP %>
+        <tbody class="leaderboard__mine">
+          <%# Los tres puntos verticales, debajo de las posiciones: «acá se saltean puestos». %>
+          <tr class="leaderboard__gap" aria-hidden="true"><td colspan="8"><span class="leaderboard__rank">⋮</span></td></tr>
+          <%= render "row", row: @current_row %>
+        </tbody>
+      <% end %>
+    </table>
+  </div>
+<% end %>
