@@ -1,0 +1,15 @@
+<%# Una fila de la tabla. La del jugador actual va resaltada y dice «(vos)», así no
+    depende solo del color. Los tres primeros puestos llevan su número en un rombo
+    (el podio): el 1.º lleno de rubí, el 2.º y el 3.º solo con el borde. %>
+<% mine = current_player && row.player.id == current_player.id %>
+<%= tag.tr class: class_names("leaderboard__row", "is-mine": mine, "is-podium": row.position <= 3, "is-first": row.position == 1),
+           aria: { current: (mine ? "true" : nil) } do %>
+  <td class="leaderboard__position"><span class="leaderboard__rank"><%= row.position %></span></td>
+  <th scope="row" class="leaderboard__name"><%= row.player.name %><% if mine %> <span class="leaderboard__you">(vos)</span><% end %></th>
+  <td><%= row.points %></td>
+  <td><%= row.solved %></td>
+  <td><%= leaderboard_duration(row.average_seconds) %></td>
+  <td><%= row.without_hints_percent %>%</td>
+  <td><%= row.current_streak %></td>
+  <td><%= best_streak_badge(row.best_streak) %></td>
+<% end %>
