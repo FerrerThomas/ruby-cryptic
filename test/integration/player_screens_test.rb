@@ -63,6 +63,20 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
 
   # --- Cambiar el nombre ---
 
+  test "un jugador bloqueado puede cambiarse el nombre, pero el bloqueado nadie lo puede elegir" do
+    ofensivo = players(:ofensivo)
+    sign_in_player ofensivo
+
+    patch player_path, params: { player: { name: "NombreLindo" } }
+    assert_redirected_to edit_player_path
+    assert_equal "NombreLindo", ofensivo.reload.name
+
+    cookies.delete(PlayerIdentification::COOKIE_NAME.to_s)
+    post player_path, params: { player: { name: "nombrefeo" } }
+    assert_response :unprocessable_content
+    assert_select "#player_name_error", text: /no está disponible/
+  end
+
   test "cambiar el nombre conserva el jugador, su token y sus partidas" do
     nandu = players(:nandu)
     sign_in_player nandu

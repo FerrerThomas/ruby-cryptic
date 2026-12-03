@@ -10,7 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120100) do
+  create_table "blocked_names", force: :cascade do |t|
+    t.integer "player_id", null: false
+    t.string "name", null: false
+    t.string "normalized_name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["normalized_name"], name: "index_blocked_names_on_normalized_name", unique: true
+    t.index ["player_id"], name: "index_blocked_names_on_player_id", unique: true
+    t.check_constraint "length(name) BETWEEN 3 AND 20 AND name = trim(name)", name: "blocked_names_name_rules"
+  end
+
   create_table "cryptic_types", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
@@ -170,6 +181,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.check_constraint "role IN ('admin', 'score_editor')", name: "users_role_check"
   end
 
+  add_foreign_key "blocked_names", "players"
   add_foreign_key "cryptics", "cryptic_types"
   add_foreign_key "cryptics", "difficulties"
   add_foreign_key "daily_cryptics", "cryptics"

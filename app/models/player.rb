@@ -15,6 +15,8 @@ class Player < ApplicationRecord
 
   # Sus partidas. Si se borrara el jugador, se van con él.
   has_many :games, dependent: :destroy
+  # El nombre que le bloqueó el admin (#24), aunque después se lo haya cambiado.
+  has_one :blocked_name, dependent: :destroy
 
   # "Sin espacios al principio ni al final": se sacan antes de validar y guardar (ver clean_name).
   normalizes :name, with: ->(name) { clean_name(name) }
@@ -67,9 +69,10 @@ class Player < ApplicationRecord
     end
   end
 
-  # ¿Hay otro jugador con ese nombre, sin distinguir mayúsculas?
+  # ¿Hay otro jugador con ese nombre, o es un nombre bloqueado? Sin distinguir mayúsculas.
+  # (Así la sugerencia nunca propone un nombre bloqueado.)
   def self.name_taken?(name, except: nil)
-    where(normalized_name: normalize_name(name)).where.not(id: except).exists?
+    where(normalized_name: normalize_name(name)).where.not(id: except).exists? || BlockedName.include?(name)
   end
 
   # El nombre como se guarda. Saca los espacios de los bordes, también los que strip no
@@ -100,6 +103,31 @@ class Player < ApplicationRecord
   # (todavía está a tiempo de seguirla); si pasó un día entero sin resolver, se perdió.
   def current_streak(today = Date.current)
     last_played_on && last_played_on >= today.yesterday ? streak_days : 0
+  end
+
+  # El admin bloquea un nombre ofensivo (#24): el jugador deja de aparecer en la tabla de
+  # posiciones y su nombre se guarda en blocked_names, así nadie puede volver a elegirlo
+  # aunque él se lo cambie. Sigue bloqueado hasta que el admin lo desbloquee. Puede seguir
+  # jugando: el enunciado solo lo saca de la tabla.
+  # Bloquear a alguien que ya está bloqueado no hace nada (por ejemplo, si el admin vuelve
+  # atrás y aprieta el botón viejo, o si dos admins lo bloquean a la vez). with_lock
+  # recarga el jugador dentro de la transacción, así el segundo ve que ya está bloqueado.
+  def block!
+    with_lock do
+      next if blocked?
+
+      update!(blocked: true)
+      create_blocked_name!(name: name)
+    end
+  end
+
+  # Para deshacer un bloqueo por error: vuelve a la tabla con todos sus puntos y el nombre
+  # que se le había bloqueado se libera.
+  def unblock!
+    transaction do
+      update!(blocked: false)
+      blocked_name&.destroy!
+    end
   end
 
   def played_today?(today = Date.current)
@@ -137,6 +165,8 @@ class Player < ApplicationRecord
 
     def name_not_taken
       return if name.blank?
+      # Un nombre que bloqueó el admin no lo puede volver a elegir nadie, ni quien lo tenía.
+      return add_name_taken_error(blocked_owner: true) if BlockedName.include?(name)
 
       owner = self.class.where.not(id: id).find_by(normalized_name: self.class.normalize_name(name))
       add_name_taken_error(blocked_owner: owner.blocked?) if owner
