@@ -12,6 +12,9 @@
 #   mejor racha.
 # - El filtro por dificultad es solo para las pestañas de puntos.
 # - Los jugadores bloqueados no aparecen.
+# - Si el admin reinició la tabla (#24, Setting#reset_leaderboard!), las pestañas de puntos
+#   solo cuentan lo resuelto desde el reinicio. «Mejores rachas» no cambia: la racha es del
+#   jugador y también es el bonus de su puntaje.
 # Aparece quien resolvió al menos un críptico en esa pestaña (y dificultad). Los números de
 # cada fila (resueltos, tiempo promedio, % sin pistas) son de esas mismas partidas.
 class Leaderboard
@@ -27,14 +30,20 @@ class Leaderboard
 
   attr_reader :tab, :difficulty
 
-  def initialize(tab: DEFAULT_TAB, difficulty: nil, now: Time.current)
+  def initialize(tab: DEFAULT_TAB, difficulty: nil, now: Time.current, reset_at: Setting.current.leaderboard_reset_at)
     @tab = TABS.key?(tab) ? tab : DEFAULT_TAB
     @difficulty = difficulty if points_tab?
     @now = now
+    @reset_at = reset_at
   end
 
   def points_tab?
     tab != "rachas"
+  end
+
+  # ¿Las partidas se cuentan desde el reinicio? (para el aviso de tabla vacía)
+  def since_reset?
+    @reset_at.present? && counted_since == @reset_at
   end
 
   # Todas las filas en orden, con su posición. Se cargan todas para poder dar la posición
@@ -51,11 +60,19 @@ class Leaderboard
     rows.find { |row| row.player.id == player.id } if player
   end
 
+  # Desde cuándo cuentan las partidas: el lunes en «Esta semana» y el reinicio en las
+  # pestañas de puntos; si hay los dos, el más reciente. nil: todas.
+  def counted_since
+    return unless points_tab?
+
+    [ (@now.beginning_of_week if tab == "semana"), @reset_at ].compact.max
+  end
+
   private
     def ranked_players
       relation = Player.unblocked.with_current_streak(@now.to_date)
       relation = difficulty ? relation.joins(games: :cryptic).where(cryptics: { difficulty_id: difficulty.id }) : relation.joins(:games)
-      relation = relation.where(games: { solved_at: @now.beginning_of_week.. }) if tab == "semana"
+      relation = relation.where(games: { solved_at: counted_since.. }) if counted_since
 
       relation.merge(Game.solved)
               .select("SUM(games.points) AS total_points", "COUNT(games.id) AS solved_count",
