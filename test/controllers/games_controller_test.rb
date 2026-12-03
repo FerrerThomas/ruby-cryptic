@@ -324,7 +324,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     game = start_game
     get game_path(game)
 
-    assert_select "turbo-frame#?", "clue_game_#{game.id}" do
+    assert_select "turbo-frame[id=?]", "clue_game_#{game.id}" do
       assert_select "form[action=?]", hint_game_path(game) do
         assert_select "button", text: /Pedir pista 1 de 4/
       end
