@@ -4,8 +4,9 @@
 
 <div class="game-layout">
   <%= render layout: "games/card", locals: { eyebrow: eyebrow } do %>
+    <%# Terminada se marcan todas las partes, como en «Cómo se juega». %>
     <p class="game-clue game-clue--quiet">
-      <%= cryptic.statement %>
+      <%= game_statement(game) %>
       <span class="enumeration"><%= cryptic.enumeration %></span>
     </p>
 

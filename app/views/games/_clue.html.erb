@@ -1,0 +1,38 @@
+<%# El enunciado y las pistas de una partida en curso (#14), dentro de un Turbo Frame:
+    el botón «Pedir pista» reemplaza solo este pedazo, sin recargar la página ni borrar
+    lo que el jugador esté escribiendo en la respuesta (que está fuera del frame).
+    Las pistas salen siempre del servidor: lo que no pidió no está en el HTML. %>
+<%= turbo_frame_tag dom_id(game, :clue) do %>
+  <p class="game-clue">
+    <%= game_statement(game) %>
+    <span class="enumeration"><%= cryptic.enumeration %></span>
+  </p>
+
+  <section class="game-hints" aria-labelledby="<%= dom_id(game, :hints_title) %>">
+    <h2 id="<%= dom_id(game, :hints_title) %>" class="visually-hidden">Pistas</h2>
+
+    <% if game.hints_used.positive? %>
+      <ol class="game-hints__list">
+        <% Game::HINTS.first(game.hints_used).each do |hint| %>
+          <li class="game-hints__item game-hints__item--<%= hint %>">
+            <span class="game-hints__title"><%= GamesHelper::HINT_TITLES.fetch(hint) %></span>
+            <span class="game-hints__text"><%= hint_text(game, hint) %></span>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+
+    <% if game.next_hint %>
+      <div class="game-hints__ask">
+        <%= button_to hint_game_path(game), class: "game-hints__button",
+              data: { turbo_submits_with: "Buscando la pista…" } do %>
+          <i class="bi bi-lightbulb" aria-hidden="true"></i>
+          <span><%= next_hint_label(game) %></span>
+        <% end %>
+        <span class="game-hints__cost">Cada pista resta el 20&nbsp;% de los puntos.</span>
+      </div>
+    <% else %>
+      <p class="game-hints__done">Ya viste las <%= Game::MAX_HINTS %> pistas.</p>
+    <% end %>
+  </section>
+<% end %>

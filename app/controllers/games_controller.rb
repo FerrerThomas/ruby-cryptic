@@ -6,6 +6,7 @@
 #   PATCH /partidas/:id/empezar   botón Jugar: recién ahí arranca el reloj (en el servidor)
 #   POST  /partidas/:id/responder un intento de respuesta, validado acá (#13)
 #   PATCH /partidas/:id/rendirse  botón Rendirse: revela la respuesta y suma 0 (#15)
+#   POST  /partidas/:id/pista     la siguiente pista; se ve con un Turbo Frame (#14)
 #
 # Un jugador tiene como mucho una partida sin terminar: mientras la tenga, /jugar
 # lo lleva a esa. Así, si cierra la pestaña, al volver retoma la misma.
@@ -15,7 +16,7 @@ class GamesController < ApplicationController
   allow_unauthenticated_access
   # Sin jugador lo manda a elegir nombre y después lo devuelve acá (PlayerIdentification).
   before_action :require_player
-  before_action :set_game, only: %i[ show start answer surrender ]
+  before_action :set_game, only: %i[ show start answer surrender hint ]
 
   def new
     if (game = unfinished_game)
@@ -74,6 +75,14 @@ class GamesController < ApplicationController
   # Sobre una partida sin empezar o ya terminada no hace nada.
   def surrender
     @game.surrender!
+    redirect_to @game
+  end
+
+  # El botón está dentro del Turbo Frame del enunciado: Turbo sigue la redirección y
+  # reemplaza solo ese frame (el enunciado con las partes marcadas y la lista de pistas),
+  # sin recargar la página ni borrar lo que esté escribiendo en la respuesta.
+  def hint
+    @game.take_hint!
     redirect_to @game
   end
 
