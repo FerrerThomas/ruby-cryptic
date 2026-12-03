@@ -25,8 +25,7 @@
       </div>
     <% end %>
 
-    <%# Pie de la tarjeta: los datos de la partida. Acá va a ir también el cronómetro (#18),
-        como otro renglón del <dl>. %>
+    <%# Pie de la tarjeta: los datos de la partida (intentos, cronómetro y hora de inicio). %>
     <dl class="game-meta">
       <div class="game-meta__item">
         <dt>Intentos</dt>
@@ -38,6 +37,21 @@
             <% end %>
           </span>
           <%= game.attempts_left == 1 ? "Te queda 1 intento" : "Te quedan #{game.attempts_left} intentos" %>
+        </dd>
+      </div>
+      <%# Cronómetro (#18): solo visual. El tiempo oficial es el del servidor (Game#solve!). %>
+      <% elapsed = game.elapsed_seconds.floor %>
+      <% reference = cryptic.difficulty.reference_seconds %>
+      <div class="game-meta__item">
+        <dt>Tiempo</dt>
+        <dd class="game-clock" data-controller="cronometro"
+            data-cronometro-elapsed-value="<%= elapsed %>"
+            data-cronometro-reference-value="<%= reference %>">
+          <time class="game-clock__time" role="timer" data-cronometro-target="display"
+                datetime="PT<%= elapsed %>S"><%= clock_time(elapsed) %></time>
+          <span class="game-clock__reference">
+            referencia <%= clock_time(reference) %><span class="visually-hidden">: después de ese tiempo, los puntos bajan</span>
+          </span>
         </dd>
       </div>
       <div class="game-meta__item">

@@ -603,3 +603,31 @@ turbo-frame[id^="clue_game_"] {
     animation: none;
   }
 }
+
+// --- Cronómetro (#18) ---
+// Cifras tabulares: que el número no baile cuando cambian los segundos.
+.game-clock {
+  &__time {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    transition: color .3s ease;
+  }
+
+  &__reference {
+    margin-left: .4rem;
+    color: var(--site-muted);
+    font-size: .875rem;
+  }
+
+  // Pasada la referencia, el tiempo empieza a restar: el número toma el color del
+  // sitio y la referencia se tacha. No depende solo del color.
+  &.is-over {
+    .game-clock__time {
+      color: var(--site-accent);
+    }
+
+    .game-clock__reference {
+      text-decoration: line-through;
+    }
+  }
+}
