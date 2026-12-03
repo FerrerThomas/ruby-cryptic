@@ -185,4 +185,12 @@ class PlayerScreensTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_player_path
     assert_not_equal player.token, player.reload.token
   end
+
+  test "el aviso de que falta elegir nombre se muestra como advertencia, no como éxito" do
+    get edit_player_path
+    follow_redirect!
+
+    assert_select ".alert-danger", text: /Primero elegí un nombre/
+    assert_select ".alert-success", 0
+  end
 end
