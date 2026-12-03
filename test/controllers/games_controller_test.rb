@@ -408,6 +408,33 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  # --- Cronómetro (#18) ---
+
+  test "en curso hay un cronómetro que arranca desde el tiempo del servidor" do
+    travel_to Time.zone.local(2026, 12, 10, 15)
+    game = start_game
+    game.update!(started_at: 75.seconds.ago)
+
+    get game_path(game)
+
+    assert_select "[data-controller=cronometro][data-cronometro-elapsed-value='75'][data-cronometro-reference-value='60']" do
+      assert_select "time[role=timer][data-cronometro-target=display]", text: "1:15"
+    end
+  end
+
+  test "pendiente y terminada no tienen cronómetro" do
+    game = @player.games.create!(cryptic: cryptics(:mate))
+    sign_in_player(@player)
+
+    get game_path(game)
+    assert_select "[data-controller=cronometro]", count: 0
+
+    game.start!
+    game.surrender!
+    get game_path(game)
+    assert_select "[data-controller=cronometro]", count: 0
+  end
+
   # --- Menú ---
 
   test "«Jugar» queda marcado en /jugar y en la partida" do

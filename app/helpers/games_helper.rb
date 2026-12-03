@@ -39,4 +39,15 @@ module GamesHelper
   def next_hint_label(game)
     "Pedir pista #{game.hints_used + 1} de #{Game::MAX_HINTS}"
   end
+
+  # El cronómetro (#18) en formato reloj: 42 → "0:42", 125 → "2:05", 3725 → "1:02:05".
+  # Es lo que se ve antes de que arranque el JavaScript (cronometro_controller.js),
+  # que usa el mismo formato.
+  def clock_time(seconds)
+    total = seconds.to_i
+    hours, rest = total.divmod(3600)
+    minutes, secs = rest.divmod(60)
+
+    hours.positive? ? format("%d:%02d:%02d", hours, minutes, secs) : format("%d:%02d", minutes, secs)
+  end
 end
