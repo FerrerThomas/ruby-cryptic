@@ -86,6 +86,7 @@ es:
       setting:
         cryptics_source_url: URL de la fuente de crípticos
         welcome_text: Texto de bienvenida
+        leaderboard_reset_at: Último reinicio de la tabla
       player:
         name: Nombre
         normalized_name: Nombre normalizado

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   create_table "cryptic_types", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
@@ -134,7 +134,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_200000) do
     t.text "welcome_text", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "leaderboard_reset_at"
     t.check_constraint "id = 1", name: "settings_single_row"
+    t.check_constraint "leaderboard_reset_at IS NULL OR julianday(leaderboard_reset_at) IS NOT NULL", name: "settings_leaderboard_reset_at_is_a_datetime"
   end
 
   create_table "synchronizations", force: :cascade do |t|
