@@ -703,36 +703,6 @@ $site-header-height: 4.25rem;
   }
 }
 
-// --- Próximamente ---
-// Un hueco "sin terminar": fondo hundido con rayado de plano y borde tallado fino.
-.coming-soon {
-  @include faceted-box(12px, var(--site-line), var(--site-surface-sunk));
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  max-width: 40rem;
-  padding: 1.5rem 1.75rem;
-
-  &::after {
-    background-image: repeating-linear-gradient(-45deg, var(--site-hatch) 0, var(--site-hatch) 1px, transparent 0, transparent 9px);
-  }
-
-  &__icon {
-    flex-shrink: 0;
-    margin-top: .1rem;
-    color: var(--site-accent-strong);
-    font-size: 1.35rem;
-  }
-
-  &__text {
-    margin: 0;
-    color: var(--site-muted);
-    font-family: $font-serif;
-    font-size: 1.125rem;
-    line-height: 1.5;
-  }
-}
-
 // --- Cómo se juega ---
 // Un manual para leer de corrido: renglones de unos 70 caracteres y el sumario fijo al
 // costado en escritorio. Hay una sola pieza llamativa, la lámina de anatomía del críptico

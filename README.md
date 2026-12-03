@@ -149,6 +149,11 @@ Los admins gestionan los usuarios en **Usuarios** (`/admin/users`): alta, edici�
     - `game.daily?` dice si la partida se jugó como críptico del día. Al resolverla: `ScoreCalculator.call(..., daily: game.daily?)`.
     - `daily_share_text(game, url:)` y `whatsapp_share_url(text)` (`DailyCrypticHelper`) arman el texto para compartir por WhatsApp sin revelar la respuesta.
   - En el backend: el panel muestra el de hoy y los próximos 6 días. En el detalle de cada críptico, el admin puede permitirlo o sacarlo del críptico del día (`resource :daily_eligibility`).
+- **Tabla de posiciones** (`Leaderboard`, `app/models/`): una sola consulta agrupada por jugador sobre sus partidas resueltas.
+  - En cada pestaña aparece quien resolvió al menos un críptico ahí (y en la dificultad elegida). Los resueltos, el tiempo promedio y el % sin pistas son de esas mismas partidas. Los bloqueados no aparecen (`Player.unblocked`).
+  - «Esta semana» cuenta lo resuelto desde el lunes a las 00:00, hora de Argentina.
+  - «Mejores rachas» ordena por la racha activa (sigue viva si resolvió hoy o ayer) y, si empatan, por la mejor racha. La insignia muestra la mejor racha de cada jugador.
+  - «% sin pistas» es el porcentaje de sus resueltos en los que no pidió ninguna pista.
 
 ## Guía de estilos
 
