@@ -316,6 +316,18 @@ class PlayerTest < ActiveSupport::TestCase
     assert Player.new(name: "NombreFeo").valid?
   end
 
+  test "name_sort_key ordena como el diccionario: sin mayúsculas ni tildes y la ñ después de la n" do
+    names = %w[Zoe ñandú Ángel nombre Oscar alberto].map { |name| Player.new(name: name, normalized_name: Player.normalize_name(name)) }
+
+    assert_equal %w[alberto Ángel nombre ñandú Oscar Zoe], names.sort_by(&:name_sort_key).map(&:name)
+  end
+
+  test "with_total_points suma los puntos de las partidas resueltas, y 0 si no resolvió ninguna" do
+    points = Player.with_total_points.where(id: [ players(:nandu).id, players(:pedrito).id ]).to_h { |player| [ player.name, player.total_points ] }
+
+    assert_equal({ "Ñandú" => 80, "Pedrito" => 0 }, points) # Ñandú: MATE resuelto (80) y CAMISA rendido (no suma)
+  end
+
   test "un jugador nuevo sin nombre sigue siendo inválido" do
     player = Player.new(name: nil)
 

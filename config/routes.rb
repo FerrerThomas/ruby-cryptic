@@ -47,6 +47,16 @@ Rails.application.routes.draw do
       # Puede salir como críptico del día (#28): POST = sí, DELETE = no.
       resource :daily_eligibility, only: %i[ create destroy ], module: :cryptics
     end
+
+    # Jugadores (solo admin, #24): listado con puntaje y racha. Bloquear = POST,
+    # desbloquear = DELETE, igual que la activación de los crípticos:
+    #   POST   /admin/players/:player_id/block
+    #   DELETE /admin/players/:player_id/block
+    resources :players, only: :index do
+      resource :block, only: %i[ create destroy ], module: :players
+    end
+    # Reiniciar la tabla de posiciones: POST /admin/leaderboard_reset
+    resource :leaderboard_reset, only: :create
   end
 
   # --- Sitio público: partida (#12) ---

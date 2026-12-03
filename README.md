@@ -154,6 +154,10 @@ Los admins gestionan los usuarios en **Usuarios** (`/admin/users`): alta, edici�
   - «Esta semana» cuenta lo resuelto desde el lunes a las 00:00, hora de Argentina.
   - «Mejores rachas» ordena por la racha activa (sigue viva si resolvió hoy o ayer) y, si empatan, por la mejor racha. La insignia muestra la mejor racha de cada jugador.
   - «% sin pistas» es el porcentaje de sus resueltos en los que no pidió ninguna pista.
+- **Jugadores en el backend** (`/admin/players`, solo admins): listado por nombre con el puntaje total (todas sus partidas resueltas), la racha actual y la mejor racha.
+  - **Bloquear** es un recurso anidado, `resource :block` (`POST` bloquea y `DELETE` desbloquea), como la activación de los crípticos. Un bloqueado no aparece en la tabla y su nombre se guarda en `blocked_names`: nadie puede volver a elegirlo (sin distinguir mayúsculas), aunque él se cambie el nombre. Sigue bloqueado hasta que el admin lo desbloquee; en el listado se ve el nombre que se le bloqueó. Desbloquear (para deshacer un error) libera ese nombre. Puede seguir jugando, porque el enunciado solo pide sacarlo de la tabla.
+  - **Reiniciar la tabla** no borra partidas (el historial queda en la base): guarda el momento en `Setting#leaderboard_reset_at` y «Esta semana» e «Histórico» cuentan solo lo resuelto desde ahí. «Mejores rachas» no cambia: la racha es del jugador y también es el bonus de su puntaje.
+    - Tampoco se reinician las rachas ni su factor en el puntaje: reiniciar la tabla reinicia la competencia, no los hábitos del jugador. El enunciado define una sola forma de perder la racha (pasar un día sin jugar), y la misma ventaja del que viene con racha ya existe cada lunes en «Esta semana».
 
 ## Guía de estilos
 

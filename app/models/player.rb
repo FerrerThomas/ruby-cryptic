@@ -57,6 +57,14 @@ class Player < ApplicationRecord
   scope :unblocked, -> { where(blocked: false) }
   scope :blocked, -> { where(blocked: true) }
 
+  # Agrega la columna total_points: la suma de los puntos de todas sus partidas resueltas
+  # (0 si no resolvió ninguna). Para el listado del backend; es una subconsulta, así no se
+  # repite el jugador ni hace falta GROUP BY.
+  scope :with_total_points, -> {
+    select(arel_table[Arel.star],
+           "(#{Game.solved.where("games.player_id = players.id").select("COALESCE(SUM(games.points), 0)").to_sql}) AS total_points")
+  }
+
   # Un nombre libre parecido al pedido: "Pedrito" → "Pedrito_2", "Pedrito_3"...
   # Si hace falta, recorta el nombre para no pasarse de 20 caracteres.
   def self.suggest_name(name, except: nil)
@@ -146,6 +154,12 @@ class Player < ApplicationRecord
   def recent_finished_games(limit = 10)
     games.finished.includes(:cryptic)
          .order(Arel.sql("COALESCE(games.solved_at, games.started_at) DESC"), id: :desc).limit(limit)
+  end
+
+  # Para ordenar por nombre como en el diccionario: sin mayúsculas ni tildes, y la ñ
+  # después de la n («n{» porque «{» va después de la «z» en ASCII).
+  def name_sort_key
+    [ I18n.transliterate(normalized_name.gsub("ñ", "n{")), normalized_name ]
   end
 
   def to_s = name

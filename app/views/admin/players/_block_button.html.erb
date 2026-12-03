@@ -1,0 +1,15 @@
+<%# Bloquear = POST, desbloquear = DELETE sobre /admin/players/:id/block.
+    button_to arma un formulario chiquito (con el token CSRF), porque un link no puede hacer POST ni DELETE.
+    Mismos colores que Desactivar/Reactivar en Usuarios y Crípticos: gris para apagar, verde para volver. %>
+<% if player.blocked? %>
+  <%= button_to admin_player_block_path(player), method: :delete,
+        class: "btn btn-sm btn-outline-success text-nowrap d-inline-flex align-items-center gap-1" do %>
+    <i class="bi bi-unlock" aria-hidden="true"></i><span>Desbloquear</span>
+  <% end %>
+<% else %>
+  <%= button_to admin_player_block_path(player), method: :post,
+        class: "btn btn-sm btn-outline-secondary text-nowrap d-inline-flex align-items-center gap-1",
+        form: { data: { turbo_confirm: "¿Bloquear a «#{player.name}»? Deja de aparecer en la tabla de posiciones y nadie puede volver a elegir ese nombre." } } do %>
+    <i class="bi bi-lock" aria-hidden="true"></i><span>Bloquear</span>
+  <% end %>
+<% end %>
