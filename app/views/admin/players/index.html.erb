@@ -1,0 +1,95 @@
+<% content_for :title, "Jugadores" %>
+
+<div class="players-admin">
+  <div class="pb-3 mb-4 border-bottom">
+    <div class="eyebrow d-flex align-items-center gap-2"><span class="gem-diamond"></span> Backend</div>
+    <h1 class="mb-1">Jugadores</h1>
+    <p class="brand-tagline players-admin__intro mb-0">
+      Los jugadores del sitio público, con su puntaje y su racha. Un jugador bloqueado no aparece en la tabla
+      de posiciones y nadie puede volver a elegir el nombre que se le bloqueó, aunque él se lo cambie.
+      <%# text-nowrap: en el celular "1 bloqueado" no se parte en dos renglones. %>
+      <span class="font-monospace small text-secondary ms-1">
+        <span class="text-nowrap"><%= pluralize(@players.size, "jugador", plural: "jugadores") %></span> ·
+        <span class="text-nowrap"><%= pluralize(@players.count(&:blocked?), "bloqueado", plural: "bloqueados") %></span>
+      </span>
+    </p>
+  </div>
+
+  <%# Reiniciar la tabla de posiciones: no borra partidas, guarda desde cuándo cuenta la tabla.
+      La acción va en una franja aparte al pie de la tarjeta: es la única acción roja de la pantalla. %>
+  <div class="card-gem-frame mb-4" style="max-width: 48rem;">
+    <section class="card-gem players-reset" id="leaderboard-reset" aria-labelledby="leaderboard-reset-title">
+      <div class="px-4 pt-4 pb-3">
+        <h2 class="h4 mb-1 d-flex align-items-center gap-2" id="leaderboard-reset-title">
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reiniciar la tabla de posiciones
+        </h2>
+        <p class="small text-secondary mb-0">
+          «Esta semana» e «Histórico» empiezan de cero: solo cuentan los crípticos resueltos después del reinicio.
+          No se borra nada: las partidas, las rachas y la página Mi racha de cada jugador quedan igual.
+        </p>
+      </div>
+      <div class="players-reset__footer d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 py-3">
+        <p class="small mb-0">
+          <i class="bi bi-clock-history text-secondary me-1" aria-hidden="true"></i>
+          Último reinicio:
+          <strong><%= @leaderboard_reset_at ? l(@leaderboard_reset_at, format: :long) : "nunca" %></strong>
+        </p>
+        <%= button_to admin_leaderboard_reset_path, method: :post,
+              class: "btn btn-outline-danger players-reset__button d-inline-flex align-items-center gap-2",
+              form: { data: { turbo_confirm: "¿Reiniciar la tabla de posiciones? Los puntos de la tabla vuelven a cero para todos." } } do %>
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Reiniciar la tabla</span>
+        <% end %>
+      </div>
+    </section>
+  </div>
+
+  <% if @players.empty? %>
+    <div class="alert alert-light border">Todavía no hay jugadores.</div>
+  <% else %>
+    <div class="card-gem-frame">
+      <%# Si no entra (celular), la tabla se desplaza dentro de la tarjeta y la página no.
+          El scroll va en un div adentro: así los filetes de la tarjeta no se corren al desplazar. %>
+      <section class="card-gem players-list">
+        <div class="overflow-x-auto">
+          <table class="table table-sm table-hover align-middle mb-0 players-table">
+            <thead>
+              <tr>
+                <th scope="col" class="ps-3">Nombre</th>
+                <th scope="col" class="players-table__num" title="Suma de los puntos de todos sus crípticos resueltos">Puntos</th>
+                <th scope="col" class="players-table__num">Racha actual</th>
+                <th scope="col" class="players-table__num">Mejor racha</th>
+                <th scope="col" class="players-table__status">Estado</th>
+                <th scope="col" class="pe-3"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @players.each do |player| %>
+                <tr id="<%= dom_id(player) %>" class="<%= "players-table__row--blocked" if player.blocked? %>">
+                  <th scope="row" class="ps-3 text-nowrap">
+                    <span class="fw-semibold"><%= player.name %></span>
+                    <%# Si se cambió el nombre después del bloqueo, el bloqueado se sigue viendo acá. %>
+                    <% if player.blocked_name && player.blocked_name.name != player.name %>
+                      <span class="d-block small fw-normal players-table__blocked-name">Nombre bloqueado: <%= player.blocked_name.name %></span>
+                    <% end %>
+                  </th>
+                  <td class="players-table__num players-table__points"><%= player.total_points %></td>
+                  <td class="players-table__num"><%= player.current_streak_days %></td>
+                  <td class="players-table__num"><%= player.best_streak_days %></td>
+                  <td class="players-table__status">
+                    <%# Además del color, cada estado tiene su ícono y su palabra. %>
+                    <% if player.blocked? %>
+                      <span class="badge player-status player-status--blocked"><i class="bi bi-lock-fill" aria-hidden="true"></i> Bloqueado</span>
+                    <% else %>
+                      <span class="badge player-status player-status--active"><i class="bi bi-check-circle" aria-hidden="true"></i> Activo</span>
+                    <% end %>
+                  </td>
+                  <td class="pe-3 text-end"><%= render "block_button", player: player %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  <% end %>
+</div>

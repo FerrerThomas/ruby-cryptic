@@ -3,6 +3,7 @@
 #
 #   Setting.current.cryptics_source_url  # URL de la API de crípticos
 #   Setting.current.welcome_text         # texto de la pantalla de bienvenida
+#   Setting.current.reset_leaderboard!   # reinicia la tabla de posiciones (ver Leaderboard)
 class Setting < ApplicationRecord
   SINGLETON_ID = 1
 
@@ -23,5 +24,13 @@ class Setting < ApplicationRecord
       setting.cryptics_source_url = DEFAULT_CRYPTICS_SOURCE_URL
       setting.welcome_text = DEFAULT_WELCOME_TEXT
     end
+  end
+
+  # Reiniciar la tabla de posiciones (#24): guarda el momento del reinicio y, desde ahí,
+  # «Esta semana» e «Histórico» solo cuentan los crípticos resueltos después. No borra
+  # partidas: el historial de cada jugador, su racha y las estadísticas de los crípticos
+  # siguen igual.
+  def reset_leaderboard!(now = Time.current)
+    update!(leaderboard_reset_at: now)
   end
 end

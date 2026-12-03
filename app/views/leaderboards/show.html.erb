@@ -27,7 +27,7 @@
 <% if board.rows.empty? %>
   <p class="leaderboard-empty">
     <% if board.points_tab? %>
-      Todavía nadie resolvió un críptico<%= " de dificultad #{board.difficulty.name.downcase}" if board.difficulty %><%= " esta semana" if board.tab == "semana" %>.
+      Todavía nadie resolvió un críptico<%= " de dificultad #{board.difficulty.name.downcase}" if board.difficulty %><% if board.since_reset? %> desde que se reinició la tabla<% elsif board.tab == "semana" %> esta semana<% end %>.
     <% else %>
       Todavía nadie resolvió un críptico.
     <% end %>

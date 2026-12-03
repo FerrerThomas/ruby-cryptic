@@ -227,3 +227,102 @@
   background: $ruby-50;
   border: 1px solid $ruby-200;
 }
+
+// --- Backend: jugadores ---
+// Pantalla de trabajo (admin/players): números alineados, estados que se leen sin depender
+// del color y una sola acción roja (reiniciar la tabla), separada del resto.
+.players-admin {
+  // El texto de presentación termina donde termina la tarjeta de reinicio (48rem):
+  // renglones más cortos, más fáciles de leer en serif itálica.
+  &__intro { max-width: 48rem; }
+
+  // Foco con teclado bien visible: contorno rubí oscuro (contraste alto sobre blanco y
+  // sobre el rosado de la franja), en lugar del halo claro de Bootstrap.
+  .btn:focus-visible {
+    outline: 2px solid $ruby-700;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+// Tarjeta de reinicio: la explicación arriba y, en una franja rosada al pie,
+// el último reinicio junto al botón que lo cambia.
+.players-reset {
+  &__footer {
+    background: $ruby-50;
+    border-top: 1px solid $ruby-100;
+  }
+
+  &__button {
+    --bs-btn-bg: #fff;
+    font-weight: 600;
+  }
+}
+
+// Los filetes de .card-gem miden 4px: este relleno evita que tapen el encabezado y la última fila.
+.players-list { padding-block: 4px; }
+
+.players-table {
+  > thead th {
+    padding-block: .625rem;
+    border-bottom: 1px solid $ruby-200;
+    color: $ink-muted;
+    font-size: .8125rem;
+    font-weight: 600;
+    background: #fff;
+  }
+
+  // Columnas de números: angostas, a la derecha y en monoespaciada, así las cifras quedan encolumnadas.
+  // (Anidadas: .players-table .players-table__num le gana al relleno de .table-sm sin !important.)
+  .players-table__num {
+    width: 7.5rem;
+    padding-inline: 1rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  td.players-table__num { font-family: $font-family-monospace; }
+
+  // El puntaje es lo que ordena la tabla de posiciones: va un poco más marcado que las rachas.
+  td.players-table__points { font-weight: 600; }
+
+  .players-table__status {
+    width: 9rem;
+    padding-left: 1.5rem;
+  }
+
+  // Fila de un bloqueado: fondo rosado muy suave y texto apagado (además del sello "Bloqueado").
+  &__row--blocked {
+    --bs-table-bg-type: #{$ruby-50};
+    --bs-table-color-type: #{$ink-muted};
+
+    // Botón con fondo blanco: el verde de Desbloquear mantiene el contraste AA sobre el rosado.
+    .btn { --bs-btn-bg: #fff; }
+  }
+
+  &__blocked-name { color: $ruby-800; }
+}
+
+// Sello de estado: misma forma tallada que .badge-role; se distinguen por ícono, palabra y color.
+.player-status {
+  @include chamfer(4px);
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  border: 1px solid transparent;
+
+  // Activo es lo normal: neutro, para que no compita con los bloqueados.
+  &--active {
+    color: $ink-muted;
+    background: $parchment-200;
+    border-color: $parchment-300;
+  }
+
+  &--blocked {
+    color: $ruby-800;
+    background: $ruby-100;
+    border-color: $ruby-300;
+  }
+}

@@ -98,9 +98,60 @@ class LeaderboardTest < ActiveSupport::TestCase
     assert_equal "semana", board(tab: "cualquiera").tab
   end
 
+  # --- Reinicio de la tabla (#24) ---
+
+  test "después de un reinicio, Histórico solo cuenta lo resuelto desde el reinicio" do
+    antes, despues = players_named("Antes", "Después")
+    solve(antes, points: 500, at: @now - 3.days)
+    solve(despues, points: 100, at: @now - 1.hour)
+    solve(antes, points: 50, at: @now - 30.minutes)
+
+    rows = board(tab: "historico", reset_at: @now - 2.hours).rows
+
+    assert_equal [ [ "Después", 100, 1 ], [ "Antes", 50, 1 ] ], rows.map { |row| [ row.player.name, row.points, row.solved ] }
+  end
+
+  test "quien no resolvió nada desde el reinicio no aparece en las pestañas de puntos" do
+    ana = players_named("Ana").first
+    solve(ana, points: 500, at: @now - 3.hours)
+
+    assert_empty board(tab: "historico", reset_at: @now - 1.hour).rows
+  end
+
+  test "Esta semana cuenta desde el reinicio o desde el lunes, el que sea más reciente" do
+    ana = players_named("Ana").first
+    solve(ana, points: 100, at: Time.zone.local(2026, 12, 7, 12)) # lunes
+    solve(ana, points: 10, at: Time.zone.local(2026, 12, 9, 12))  # miércoles
+
+    assert_equal 10, board(reset_at: Time.zone.local(2026, 12, 8, 10)).rows.first.points, "reinicio el martes"
+    assert_equal 110, board(reset_at: Time.zone.local(2026, 12, 1)).rows.first.points, "reinicio la semana pasada"
+  end
+
+  test "el reinicio no cambia «Mejores rachas»" do
+    ana = players_named("Ana").first
+    solve(ana, points: 100, at: @now - 3.days)
+
+    rows = board(tab: "rachas", reset_at: @now - 1.hour).rows
+
+    assert_equal [ [ "Ana", 100 ] ], rows.map { |row| [ row.player.name, row.points ] }
+  end
+
+  test "since_reset? dice si la tabla cuenta desde el reinicio" do
+    assert board(tab: "historico", reset_at: @now - 1.hour).since_reset?
+    assert_not board(tab: "historico").since_reset?
+    assert_not board(tab: "semana", reset_at: @now - 1.month).since_reset?, "el lunes es más reciente que el reinicio"
+    assert_not board(tab: "rachas", reset_at: @now - 1.hour).since_reset?
+  end
+
+  test "por defecto toma el reinicio de la configuración" do
+    Setting.current.reset_leaderboard!(@now - 1.hour)
+
+    assert Leaderboard.new(tab: "historico", now: @now).since_reset?
+  end
+
   private
-    def board(tab: "semana", difficulty: nil)
-      Leaderboard.new(tab: tab, difficulty: difficulty, now: @now)
+    def board(tab: "semana", difficulty: nil, reset_at: nil)
+      Leaderboard.new(tab: tab, difficulty: difficulty, now: @now, reset_at: reset_at)
     end
 
     def players_named(*names)
