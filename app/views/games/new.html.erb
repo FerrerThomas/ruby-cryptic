@@ -2,6 +2,23 @@
 
 <%= render "shared/page_header", title: "Elegí la dificultad" %>
 
+<%# Críptico del día (#28): el mismo para todos y vale el doble. %>
+<% if @daily_cryptic %>
+  <div class="card-gem-frame mb-4">
+    <section class="card-gem p-4 d-flex flex-wrap align-items-center justify-content-between gap-3" id="daily-cryptic">
+      <div>
+        <h2 class="h5 mb-1"><i class="bi bi-sun" aria-hidden="true"></i> Críptico del día</h2>
+        <p class="mb-0 small">El mismo para todos los jugadores. <strong>Vale el doble.</strong></p>
+      </div>
+      <% if @daily_played %>
+        <span class="text-secondary small">Ya lo jugaste hoy. Mañana hay otro.</span>
+      <% else %>
+        <%= button_to "Jugar el críptico del día", games_path, params: { daily: true }, class: "btn btn-gem" %>
+      <% end %>
+    </section>
+  </div>
+<% end %>
+
 <div class="game-layout">
   <%# Las dificultades como el índice de un libro de acertijos: un renglón por nivel,
       todos dentro de la misma tarjeta. Cada renglón es el botón entero (button_to),

@@ -490,6 +490,60 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert games(:pedrito_mate).reload.pending?
   end
 
+  # --- Críptico del día (#28). En los fixtures, MATE es el único activo: es el del día. ---
+
+  test "/jugar muestra el botón del críptico del día" do
+    sign_in_player(@player)
+
+    get play_path
+
+    assert_select "#daily-cryptic", /Vale el doble/
+    assert_select "#daily-cryptic button", "Jugar el críptico del día"
+  end
+
+  test "el botón crea la partida con el críptico del día, el mismo para todos" do
+    sign_in_player(@player)
+
+    post games_path, params: { daily: true }
+
+    game = @player.games.last
+    assert_redirected_to game_path(game)
+    assert_equal DailyCryptic.today, game.cryptic
+    assert game.pending?
+
+    follow_redirect!
+    assert_match "Críptico del día (vale el doble)", response.body
+  end
+
+  test "si ya jugó el críptico del día no lo puede jugar de nuevo" do
+    finished_game(@player, DailyCryptic.today)
+    sign_in_player(@player)
+
+    get play_path
+    assert_select "#daily-cryptic", /Ya lo jugaste hoy/
+    assert_select "#daily-cryptic button", count: 0
+
+    assert_no_difference "@player.games.count" do
+      post games_path, params: { daily: true }
+    end
+    assert_redirected_to play_path
+    assert_equal "Ya jugaste el críptico del día. Volvé mañana por otro.", flash[:alert]
+  end
+
+  test "resolver el críptico del día vale el doble" do
+    sign_in_player(@player)
+    post games_path, params: { daily: true }
+    game = @player.games.last
+    patch start_game_path(game)
+
+    post answer_game_path(game), params: { answer: "mate" }
+
+    normal = ScoreCalculator.call(cryptic_type: game.cryptic.cryptic_type, difficulty: game.cryptic.difficulty,
+                                  elapsed_seconds: game.reload.elapsed_seconds, hints_used: 0, streak_days: 1)
+    assert game.solved?
+    assert_equal normal * 2, game.points
+  end
+
   private
     # Una partida de MATE en curso del jugador del test, con la sesión iniciada.
     def start_game(hints_used: 0)

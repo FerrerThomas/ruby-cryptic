@@ -50,6 +50,13 @@ class Game < ApplicationRecord
     player.games.create!(cryptic: cryptic) if cryptic
   end
 
+  # Le asigna el críptico del día (#28): el mismo para todos.
+  # Devuelve nil si no hay críptico del día o si ya lo jugó.
+  def self.assign_daily(player)
+    cryptic = DailyCryptic.today
+    player.games.create!(cryptic: cryptic) if cryptic && !player.games.exists?(cryptic: cryptic)
+  end
+
   # Apretó Jugar: recién ahí arranca el reloj. Llamarlo de nuevo no lo reinicia.
   def start!(now = Time.current)
     return if started_at
@@ -171,14 +178,10 @@ class Game < ApplicationRecord
     MAX_HINTS - hints_used
   end
 
-  # ¿Se jugó como críptico del día? (#28) Cuenta el día en que apretó Jugar,
-  # en hora de Argentina. Al resolver, pasarlo al ScoreCalculator para que valga el doble:
-  #
-  #   ScoreCalculator.call(..., daily: game.daily?)
+  # ¿Es el críptico del día? (#28) Cuenta el día en que apretó Jugar.
+  # Si todavía no empezó, se fija en hoy: si lo empieza ahora, vale el doble.
   def daily?
-    return false unless started_at
-
-    DailyCryptic.daily?(cryptic, started_at.to_date)
+    DailyCryptic.daily?(cryptic, (started_at || Time.current).to_date)
   end
 
   private

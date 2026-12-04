@@ -144,9 +144,9 @@ Los admins gestionan los usuarios en **Usuarios** (`/admin/users`): alta, edici�
 - **Críptico del día** (`DailyCryptic`, extra para grupos de 4-5): el mismo para todos, elegido a partir de la fecha. Vale el doble.
   - Los candidatos son los crípticos activos con `daily_eligible` (columna en `cryptics`, `true` por defecto), ordenados por `source_id`. La posición del elegido es `SHA256("2026-12-02") % cantidad`: misma fecha → mismo críptico.
   - El de hoy se guarda en `daily_cryptics` (fecha única) la primera vez que se pide. Así no cambia en el medio del día aunque se sincronice el catálogo. Solo se vuelve a elegir si un admin lo desactiva.
-  - Para el juego:
-    - `DailyCryptic.today` devuelve el de hoy.
-    - `game.daily?` dice si la partida se jugó como críptico del día. Al resolverla: `ScoreCalculator.call(..., daily: game.daily?)`.
+  - En el juego:
+    - En `/jugar`, el botón «Jugar el críptico del día» (`POST /partidas` con `daily`) crea la partida con `Game.assign_daily(player)`, que usa `DailyCryptic.today` en vez de elegir al azar. Si ya lo jugó, avisa.
+    - `game.daily?` dice si la partida es del críptico del día: el día en que apretó Jugar, o hoy si todavía no empezó. Al resolverla, `Game#solve!` pasa `daily: daily?` al `ScoreCalculator` (× 2), y la partida lo muestra («Críptico del día (vale el doble)»).
     - `daily_share_text(game, url:)` y `whatsapp_share_url(text)` (`DailyCrypticHelper`) arman el texto para compartir por WhatsApp sin revelar la respuesta.
   - En el backend: el panel muestra el de hoy y los próximos 6 días. En el detalle de cada críptico, el admin puede permitirlo o sacarlo del críptico del día (`resource :daily_eligibility`).
 - **Tabla de posiciones** (`Leaderboard`, `app/models/`): una sola consulta agrupada por jugador sobre sus partidas resueltas.

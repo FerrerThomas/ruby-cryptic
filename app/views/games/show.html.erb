@@ -13,6 +13,7 @@
     la dificultad, salvo que ya haya pedido una pista. Terminada, se ve todo. %>
 <% show_type = @game.finished? || @game.hints_used.positive? %>
 <% eyebrow = show_type ? "#{cryptic.difficulty.name} · #{cryptic.cryptic_type.name}" : cryptic.difficulty.name %>
+<% eyebrow = "Críptico del día (vale el doble) · #{eyebrow}" if @game.daily? %>
 
 <%# Cada estado arma su pantalla: la tarjeta (games/card) y, si hace falta, la nota al costado. %>
 <%= render "games/#{@game.status}", game: @game, cryptic: cryptic, eyebrow: eyebrow %>
