@@ -28,6 +28,9 @@ es:
       daily_cryptic:
         one: Críptico del día
         other: Crípticos del día
+      blocked_name:
+        one: Nombre bloqueado
+        other: Nombres bloqueados
     attributes:
       user:
         email_address: Email
@@ -86,6 +89,11 @@ es:
       setting:
         cryptics_source_url: URL de la fuente de crípticos
         welcome_text: Texto de bienvenida
+        leaderboard_reset_at: Último reinicio de la tabla
+      blocked_name:
+        name: Nombre
+        normalized_name: Nombre normalizado
+        player: Jugador
       player:
         name: Nombre
         normalized_name: Nombre normalizado

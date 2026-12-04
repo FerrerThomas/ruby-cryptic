@@ -253,6 +253,81 @@ class PlayerTest < ActiveSupport::TestCase
     assert legacy.errors.of_kind?(:name, :taken)
   end
 
+  # --- Bloqueo (#24) ---
+
+  test "block! lo bloquea y guarda su nombre como bloqueado, sin tocar el resto" do
+    nandu = players(:nandu)
+
+    assert_no_changes -> { [ nandu.reload.name, nandu.streak_days, nandu.games.count ] } do
+      nandu.block!
+    end
+
+    assert nandu.reload.blocked?
+    assert_equal "Ñandú", nandu.blocked_name.name
+    assert BlockedName.include?("ÑANDÚ")
+  end
+
+  test "bloquear dos veces no falla y deja un solo nombre bloqueado" do
+    nandu = players(:nandu)
+    nandu.block!
+
+    assert_no_difference -> { BlockedName.count } do
+      assert_nothing_raised { nandu.block! }
+      assert_nothing_raised { players(:ofensivo).block! } # ya bloqueado (fixture)
+    end
+  end
+
+  test "si no se puede guardar el nombre bloqueado, el jugador no queda bloqueado" do
+    pedrito = players(:pedrito)
+    BlockedName.create!(player: players(:nandu), name: "Pedrito") # su nombre ya figura como bloqueado
+
+    assert_raises(ActiveRecord::RecordInvalid) { pedrito.block! }
+    assert_not pedrito.reload.blocked?, "la transacción vuelve todo atrás"
+  end
+
+  test "un bloqueado puede cambiarse el nombre, sigue bloqueado y el viejo nadie lo puede elegir" do
+    ofensivo = players(:ofensivo)
+
+    assert ofensivo.update(name: "NombreLindo")
+    assert ofensivo.reload.blocked?, "sigue bloqueado hasta que el admin lo desbloquee"
+
+    nuevo = Player.new(name: "nombrefeo")
+    assert_not nuevo.valid?
+    assert_includes nuevo.errors[:name], "no está disponible. Elegí otro"
+
+    assert_not players(:pedrito).update(name: "NOMBREFEO"), "tampoco cambiándose el nombre"
+    assert_not ofensivo.update(name: "NombreFeo"), "ni quien lo tenía"
+  end
+
+  test "la sugerencia de nombre nunca propone uno bloqueado" do
+    BlockedName.create!(player: players(:nandu), name: "Pedrito_2")
+
+    assert_equal "Pedrito_3", Player.suggest_name("Pedrito")
+  end
+
+  test "unblock! lo desbloquea y libera el nombre que se le había bloqueado" do
+    ofensivo = players(:ofensivo)
+    ofensivo.update!(name: "NombreLindo")
+
+    ofensivo.unblock!
+
+    assert_not ofensivo.reload.blocked?
+    assert_nil ofensivo.blocked_name
+    assert Player.new(name: "NombreFeo").valid?
+  end
+
+  test "name_sort_key ordena como el diccionario: sin mayúsculas ni tildes y la ñ después de la n" do
+    names = %w[Zoe ñandú Ángel nombre Oscar alberto].map { |name| Player.new(name: name, normalized_name: Player.normalize_name(name)) }
+
+    assert_equal %w[alberto Ángel nombre ñandú Oscar Zoe], names.sort_by(&:name_sort_key).map(&:name)
+  end
+
+  test "with_total_points suma los puntos de las partidas resueltas, y 0 si no resolvió ninguna" do
+    points = Player.with_total_points.where(id: [ players(:nandu).id, players(:pedrito).id ]).to_h { |player| [ player.name, player.total_points ] }
+
+    assert_equal({ "Ñandú" => 80, "Pedrito" => 0 }, points) # Ñandú: MATE resuelto (80) y CAMISA rendido (no suma)
+  end
+
   test "un jugador nuevo sin nombre sigue siendo inválido" do
     player = Player.new(name: nil)
 

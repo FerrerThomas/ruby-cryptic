@@ -113,9 +113,9 @@ if playable.empty?
   warn "No hay crípticos activos: no se crean partidas de ejemplo."
 else
   sample_players.each.with_index(1) do |profile, seed|
-    player = Player.find_or_create_by!(name: profile[:name]) do |new_player|
-      new_player.blocked = profile.fetch(:blocked, false)
-    end
+    player = Player.find_or_create_by!(name: profile[:name])
+    # block! también guarda el nombre en blocked_names, como cuando bloquea el admin.
+    player.block! if profile[:blocked] && !player.blocked?
     next if player.games.exists?
 
     random = Random.new(seed)

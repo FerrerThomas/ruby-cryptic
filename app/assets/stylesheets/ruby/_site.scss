@@ -703,36 +703,6 @@ $site-header-height: 4.25rem;
   }
 }
 
-// --- Próximamente ---
-// Un hueco "sin terminar": fondo hundido con rayado de plano y borde tallado fino.
-.coming-soon {
-  @include faceted-box(12px, var(--site-line), var(--site-surface-sunk));
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  max-width: 40rem;
-  padding: 1.5rem 1.75rem;
-
-  &::after {
-    background-image: repeating-linear-gradient(-45deg, var(--site-hatch) 0, var(--site-hatch) 1px, transparent 0, transparent 9px);
-  }
-
-  &__icon {
-    flex-shrink: 0;
-    margin-top: .1rem;
-    color: var(--site-accent-strong);
-    font-size: 1.35rem;
-  }
-
-  &__text {
-    margin: 0;
-    color: var(--site-muted);
-    font-family: $font-serif;
-    font-size: 1.125rem;
-    line-height: 1.5;
-  }
-}
-
 // --- Cómo se juega ---
 // Un manual para leer de corrido: renglones de unos 70 caracteres y el sumario fijo al
 // costado en escritorio. Hay una sola pieza llamativa, la lámina de anatomía del críptico
@@ -1521,6 +1491,371 @@ $howto-sections: que-es, partes, paso-a-paso, tipos, partida, pistas, puntaje, r
 // dificultades entra justo en un celular de 360 px, sin barra de scroll.
 .howto-table :is(th, td):last-child {
   padding-right: 0;
+}
+
+// --- Tabla de posiciones ---
+// Una planilla de torneo de crucigramas: pestañas como las del menú, el filtro de
+// dificultad como casillas pegadas, y una tabla con números alineados (tabular-nums)
+// donde se nota qué columna manda y quién está en el podio.
+$leaderboard-rank-col: 5.25rem; // ancho de la columna Posición (la de Nombre se pega a su derecha en el celular)
+
+// Pestañas: la activa lleva el filete rubí y el rombito engarzado, igual que el menú.
+.leaderboard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.75rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--site-hairline);
+
+  .leaderboard-link {
+    position: relative;
+    margin-bottom: -1px; // el filete de la activa tapa la línea de abajo
+    padding: .6rem 0;
+    border-bottom: 2px solid transparent;
+    color: var(--site-muted);
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    text-decoration: none;
+
+    &:hover {
+      border-bottom-color: var(--site-line);
+      color: var(--site-accent);
+    }
+
+    &.is-active {
+      border-bottom-color: var(--site-accent-strong);
+      color: var(--site-accent);
+      font-weight: 700;
+
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        left: calc(50% - 4px);
+        width: 8px;
+        height: 8px;
+        background: var(--site-accent-strong);
+        transform: rotate(45deg);
+      }
+    }
+  }
+
+  // En 360px las tres pestañas entran en un renglón si se aprietan un poco.
+  @media (max-width: 400px) {
+    gap: .25rem 1.1rem;
+
+    .leaderboard-link {
+      font-size: .72rem;
+      letter-spacing: .06em;
+    }
+  }
+}
+
+// Filtro: «Dificultad» y las opciones en casillas pegadas (se comparten los bordes,
+// como en la grilla del crucigrama). La elegida: fondo tenue y borde rubí de 2px.
+.leaderboard-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-bottom: 1.25rem;
+
+  &__label {
+    color: var(--site-muted);
+    font-size: .85rem;
+  }
+
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    padding-left: 1px; // lugar para el -1px de la primera casilla
+  }
+
+  .leaderboard-link {
+    position: relative;
+    margin-left: -1px;
+    padding: .4rem .9rem;
+    border: 1px solid var(--site-line);
+    color: var(--site-ink);
+    font-size: .85rem;
+    font-weight: 500;
+    text-decoration: none;
+    background: var(--site-surface);
+
+    &:hover {
+      z-index: 1;
+      border-color: var(--site-accent-strong);
+      color: var(--site-accent);
+    }
+
+    &:focus-visible {
+      z-index: 2;
+    }
+
+    &.is-active {
+      z-index: 1;
+      border-color: var(--site-accent-strong);
+      color: var(--site-accent);
+      font-weight: 700;
+      background: var(--site-mark);
+      box-shadow: inset 0 0 0 1px var(--site-accent-strong);
+    }
+  }
+}
+
+// La tabla puede ser más ancha que un celular: el scroll queda adentro de este contenedor.
+.leaderboard-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+
+  &:focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+.leaderboard {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+
+  th,
+  td {
+    padding: .7rem .85rem;
+    border-bottom: 1px solid var(--site-hairline);
+    text-align: right;
+    white-space: nowrap;
+    vertical-align: baseline; // nombres (serif) y números (sans) sobre el mismo renglón
+  }
+
+  // Encabezado: mayúsculas chicas como el menú, sobre un filete rubí fino.
+  thead th {
+    padding-top: .5rem;
+    padding-bottom: .6rem;
+    border-bottom-color: var(--site-line);
+    color: var(--site-muted);
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  // Posición y nombre a la izquierda; los números a la derecha, para comparar columnas.
+  th:nth-child(-n+2),
+  td:nth-child(-n+2) {
+    text-align: left;
+  }
+
+  // El nombre se queda con el lugar que sobra: los números quedan juntos a la derecha
+  // y el ojo no tiene que cruzar media pantalla para leer una fila.
+  thead th:nth-child(2) {
+    width: 32%;
+  }
+
+  &__position {
+    width: $leaderboard-rank-col;
+  }
+
+  // El número de puesto, centrado en una caja fija (así el rombo del podio, los
+  // números de dos cifras y los «⋮» quedan en la misma vertical).
+  &__rank {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--site-muted);
+    font-family: $font-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  // Podio: el número dentro de un rombo, la figura de los marcadores del sitio.
+  // 1.º lleno (la casilla resuelta del críptico), 2.º y 3.º solo con el borde.
+  .is-podium .leaderboard__rank {
+    color: var(--site-accent);
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: .3rem;
+      border: 1px solid var(--site-accent-strong);
+      background: var(--site-mark);
+      transform: rotate(45deg);
+    }
+  }
+
+  .is-first .leaderboard__rank {
+    color: #fff;
+
+    &::before {
+      border-color: $ruby-800;
+      background: linear-gradient(135deg, $ruby-600, $ruby-700, $ruby-900);
+    }
+  }
+
+  &__name {
+    font-family: $font-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  &__you {
+    margin-left: .2rem;
+    color: var(--site-accent);
+    font-family: $font-family-sans-serif;
+    font-size: .8rem;
+    font-weight: 600;
+  }
+
+  // La columna que manda (Puntos o Racha actual): un velo rubí muy tenue de arriba
+  // abajo, el número en semibold y un rombito en el encabezado.
+  &--by-points :is(th, td):nth-child(3),
+  &--by-streak :is(th, td):nth-child(7) {
+    background-color: var(--site-hatch);
+    color: var(--site-ink);
+    font-weight: 600;
+  }
+
+  &--by-points thead th:nth-child(3),
+  &--by-streak thead th:nth-child(7) {
+    color: var(--site-accent);
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-right: .45rem;
+      vertical-align: .12em;
+      background: var(--site-accent-strong);
+      transform: rotate(45deg);
+    }
+  }
+
+  // El jugador actual: fondo tenue rubí y filete a la izquierda. El filete va en la
+  // primera celda (no en la fila) para que no lo tape el fondo de la columna fija.
+  .is-mine {
+    background: var(--site-mark);
+
+    > :first-child {
+      box-shadow: inset 3px 0 0 var(--site-accent-strong);
+    }
+  }
+
+  // Entre el puesto 20 y el del jugador: «⋮» debajo de las posiciones, sin línea.
+  &__gap td {
+    padding-top: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+
+    .leaderboard__rank {
+      height: 1.75rem;
+      font-family: $font-family-sans-serif;
+      font-size: 1rem;
+    }
+  }
+
+  &__mine .is-mine > * {
+    border-top: 1px solid var(--site-hairline);
+  }
+
+  // Celular: Posición y Nombre quedan fijas al desplazar la tabla, para saber de quién
+  // es cada número. Necesitan fondo propio (si no, los números pasan por debajo a la vista).
+  @include media-breakpoint-down(md) {
+    th,
+    td {
+      padding: .6rem .65rem;
+    }
+
+    :is(th, td):nth-child(-n+2) {
+      position: sticky;
+      z-index: 1;
+      background-color: var(--bs-body-bg);
+    }
+
+    :is(th, td):first-child {
+      left: 0;
+      padding-right: 0;
+      padding-left: .25rem;
+    }
+
+    // Ancho exacto (mínimo = máximo): la columna Nombre se pega justo donde termina.
+    thead th:first-child,
+    .leaderboard__position {
+      width: $leaderboard-rank-col;
+      min-width: $leaderboard-rank-col;
+      max-width: $leaderboard-rank-col;
+    }
+
+    thead th:nth-child(2) {
+      width: auto;
+    }
+
+    // Entre 8.5 y 10rem: un nombre largo (hasta 20 letras) pasa al renglón de abajo en
+    // vez de tapar media pantalla.
+    :is(th, td):nth-child(2) {
+      left: $leaderboard-rank-col;
+      min-width: 8.5rem;
+      max-width: 10rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      box-shadow: inset -1px 0 0 var(--site-hairline); // borde de las columnas fijas
+    }
+
+    .is-mine > :nth-child(-n+2) {
+      background-image: linear-gradient(var(--site-mark), var(--site-mark));
+    }
+
+    .is-mine > :first-child {
+      box-shadow: inset 3px 0 0 var(--site-accent-strong);
+    }
+
+    .is-mine > :nth-child(2) {
+      box-shadow: inset -1px 0 0 var(--site-hairline);
+    }
+
+    &__name {
+      font-size: 1rem;
+      line-height: 1.25;
+    }
+  }
+}
+
+// La insignia de la racha más alta: los días en una casilla tallada, como las del críptico.
+// Los números en Newsreader (en Cinzel el 1 parece una I romana).
+.leaderboard-badge {
+  @include faceted-box(4px, var(--player-tile-line), var(--site-surface));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 .45rem;
+  color: var(--site-accent);
+  font-family: $font-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+// Sin filas: el hueco «sin terminar» del sitio (fondo hundido con rayado y borde tallado).
+.leaderboard-empty {
+  @include faceted-box(10px, var(--site-line), var(--site-surface-sunk));
+  max-width: 40rem;
+  padding: 1.25rem 1.5rem;
+  color: var(--site-muted);
+  font-family: $font-serif;
+  font-size: 1.1rem;
+
+  &::after {
+    background-image: repeating-linear-gradient(-45deg, var(--site-hatch) 0, var(--site-hatch) 1px, transparent 0, transparent 9px);
+  }
 }
 
 // --- Portada ---

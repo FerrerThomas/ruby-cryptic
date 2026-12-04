@@ -1,0 +1,6 @@
+# El nombre que el admin le bloqueó a NombreFeo (players.yml), escrito a mano como el
+# nombre normalizado de los jugadores (los fixtures no pasan por el modelo).
+ofensivo:
+  player: ofensivo
+  name: NombreFeo
+  normalized_name: nombrefeo

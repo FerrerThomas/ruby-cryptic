@@ -15,6 +15,8 @@ class Player < ApplicationRecord
 
   # Sus partidas. Si se borrara el jugador, se van con él.
   has_many :games, dependent: :destroy
+  # El nombre que le bloqueó el admin (#24), aunque después se lo haya cambiado.
+  has_one :blocked_name, dependent: :destroy
 
   # "Sin espacios al principio ni al final": se sacan antes de validar y guardar (ver clean_name).
   normalizes :name, with: ->(name) { clean_name(name) }
@@ -55,6 +57,14 @@ class Player < ApplicationRecord
   scope :unblocked, -> { where(blocked: false) }
   scope :blocked, -> { where(blocked: true) }
 
+  # Agrega la columna total_points: la suma de los puntos de todas sus partidas resueltas
+  # (0 si no resolvió ninguna). Para el listado del backend; es una subconsulta, así no se
+  # repite el jugador ni hace falta GROUP BY.
+  scope :with_total_points, -> {
+    select(arel_table[Arel.star],
+           "(#{Game.solved.where("games.player_id = players.id").select("COALESCE(SUM(games.points), 0)").to_sql}) AS total_points")
+  }
+
   # Un nombre libre parecido al pedido: "Pedrito" → "Pedrito_2", "Pedrito_3"...
   # Si hace falta, recorta el nombre para no pasarse de 20 caracteres.
   def self.suggest_name(name, except: nil)
@@ -67,9 +77,10 @@ class Player < ApplicationRecord
     end
   end
 
-  # ¿Hay otro jugador con ese nombre, sin distinguir mayúsculas?
+  # ¿Hay otro jugador con ese nombre, o es un nombre bloqueado? Sin distinguir mayúsculas.
+  # (Así la sugerencia nunca propone un nombre bloqueado.)
   def self.name_taken?(name, except: nil)
-    where(normalized_name: normalize_name(name)).where.not(id: except).exists?
+    where(normalized_name: normalize_name(name)).where.not(id: except).exists? || BlockedName.include?(name)
   end
 
   # El nombre como se guarda. Saca los espacios de los bordes, también los que strip no
@@ -102,6 +113,31 @@ class Player < ApplicationRecord
     last_played_on && last_played_on >= today.yesterday ? streak_days : 0
   end
 
+  # El admin bloquea un nombre ofensivo (#24): el jugador deja de aparecer en la tabla de
+  # posiciones y su nombre se guarda en blocked_names, así nadie puede volver a elegirlo
+  # aunque él se lo cambie. Sigue bloqueado hasta que el admin lo desbloquee. Puede seguir
+  # jugando: el enunciado solo lo saca de la tabla.
+  # Bloquear a alguien que ya está bloqueado no hace nada (por ejemplo, si el admin vuelve
+  # atrás y aprieta el botón viejo, o si dos admins lo bloquean a la vez). with_lock
+  # recarga el jugador dentro de la transacción, así el segundo ve que ya está bloqueado.
+  def block!
+    with_lock do
+      next if blocked?
+
+      update!(blocked: true)
+      create_blocked_name!(name: name)
+    end
+  end
+
+  # Para deshacer un bloqueo por error: vuelve a la tabla con todos sus puntos y el nombre
+  # que se le había bloqueado se libera.
+  def unblock!
+    transaction do
+      update!(blocked: false)
+      blocked_name&.destroy!
+    end
+  end
+
   def played_today?(today = Date.current)
     last_played_on == today
   end
@@ -118,6 +154,12 @@ class Player < ApplicationRecord
   def recent_finished_games(limit = 10)
     games.finished.includes(:cryptic)
          .order(Arel.sql("COALESCE(games.solved_at, games.started_at) DESC"), id: :desc).limit(limit)
+  end
+
+  # Para ordenar por nombre como en el diccionario: sin mayúsculas ni tildes, y la ñ
+  # después de la n («n{» porque «{» va después de la «z» en ASCII).
+  def name_sort_key
+    [ I18n.transliterate(normalized_name.gsub("ñ", "n{")), normalized_name ]
   end
 
   def to_s = name
@@ -137,6 +179,8 @@ class Player < ApplicationRecord
 
     def name_not_taken
       return if name.blank?
+      # Un nombre que bloqueó el admin no lo puede volver a elegir nadie, ni quien lo tenía.
+      return add_name_taken_error(blocked_owner: true) if BlockedName.include?(name)
 
       owner = self.class.where.not(id: id).find_by(normalized_name: self.class.normalize_name(name))
       add_name_taken_error(blocked_owner: owner.blocked?) if owner

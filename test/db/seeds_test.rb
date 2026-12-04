@@ -4,8 +4,9 @@ require "test_helper"
 class SeedsTest < ActiveSupport::TestCase
   setup do
     # Base sin jugadores, partidas ni crípticos, como recién creada.
-    # Primero las partidas: apuntan a jugadores y crípticos (foreign keys).
+    # Primero las partidas y los nombres bloqueados: apuntan a jugadores y crípticos (foreign keys).
     Game.delete_all
+    BlockedName.delete_all
     Player.delete_all
     Cryptic.delete_all
     @catalog = file_fixture("cryptics.json").read
@@ -47,6 +48,7 @@ class SeedsTest < ActiveSupport::TestCase
 
     assert_equal 6, Player.count
     assert Player.find_by!(name: "Troll99").blocked?, "uno bloqueado, para probar que no sale en el ranking"
+    assert BlockedName.include?("Troll99"), "su nombre queda bloqueado"
     assert Game.solved.exists?
     assert Game.surrendered.exists?
     assert Game.in_progress.exists?
@@ -68,6 +70,7 @@ class SeedsTest < ActiveSupport::TestCase
     first_run = Game.order(:id).map { |game| [ game.player.name, game.cryptic.source_id, game.status, game.points ] }
 
     Game.delete_all
+    BlockedName.delete_all
     Player.delete_all
     load_seeds
     second_run = Game.order(:id).map { |game| [ game.player.name, game.cryptic.source_id, game.status, game.points ] }
