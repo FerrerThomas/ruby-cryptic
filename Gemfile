@@ -42,8 +42,10 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-# Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+# Sin image_processing: la app no sube ni transforma imágenes (no hay has_one_attached
+# ni variantes), y la 1.x tiene vulnerabilidades críticas que hacían fallar
+# bin/bundler-audit en el CI. Si algún día hacen falta variantes, agregar
+# gem "image_processing", "~> 2.0" (2.0.3 o posterior).
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
