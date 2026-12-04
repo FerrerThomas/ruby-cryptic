@@ -1,0 +1,104 @@
+// Diálogo de confirmación (app/javascript/confirm_dialog.js), en lugar del confirm()
+// del navegador. Sirve para el sitio y el backend: usa las variables --site-*, que
+// están en :root (ver _site.scss), así que el tema oscuro anda solo.
+//
+// Una tarjeta de gema chica: filete rubí arriba, rombito, título en la serif y los dos
+// botones a la derecha (en celular, apilados con el que confirma arriba).
+.confirm-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-top: 3px solid var(--site-accent-strong);
+  color: var(--site-ink);
+  background: var(--site-surface);
+  @include chamfer(10px);
+
+  &::backdrop {
+    background: rgba($night-900, .55);
+    backdrop-filter: blur(2px);
+  }
+
+  &[open] {
+    animation: confirm-dialog-in .18s ease-out;
+  }
+
+  &__body {
+    padding: 1.75rem 1.75rem 1.5rem;
+  }
+
+  // El rombito de las tarjetas del sitio, chico, arriba del título.
+  &__mark {
+    display: block;
+    width: .55rem;
+    height: .55rem;
+    margin-bottom: 1rem;
+    background: var(--site-accent-strong);
+    transform: rotate(45deg);
+  }
+
+  &__title {
+    margin: 0 0 .5rem;
+    font-family: $font-serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  &__message {
+    margin: 0;
+    color: var(--site-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: .75rem;
+    margin-top: 1.75rem;
+
+    @include media-breakpoint-up(sm) {
+      flex-direction: row;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 1.25rem;
+    }
+  }
+
+  // Cancelar va como texto: la acción buscada es la otra, pero cancelar tiene el foco.
+  &__cancel {
+    padding: .5rem 0;
+    border: 0;
+    background: none;
+    color: var(--site-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--site-line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .3em;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  &__cancel:focus-visible,
+  &__confirm:focus-visible {
+    outline: 2px solid var(--site-accent-strong);
+    outline-offset: 3px;
+  }
+}
+
+@keyframes confirm-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(.5rem) scale(.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog[open] {
+    animation: none;
+  }
+}
