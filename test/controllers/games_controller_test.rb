@@ -435,6 +435,33 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=cronometro]", count: 0
   end
 
+  # --- Compartir (#29) ---
+
+  test "terminada: link para compartir por WhatsApp, sin la respuesta" do
+    game = finished_game(@player, cryptics(:mate))
+    sign_in_player(@player)
+
+    get game_path(game)
+
+    link = css_select("a.game-share__link").first
+    assert link, "falta el link para compartir"
+    assert_match %r{\Ahttps://wa\.me/\?text=}, link["href"]
+    assert_equal "_blank", link["target"]
+
+    text = CGI.unescape(link["href"].delete_prefix("https://wa.me/?text="))
+    assert_match cryptics(:mate).statement, text
+    assert_match play_url, text
+    assert_no_match(/\bMATE\b/i, text)
+    assert_no_match cryptics(:mate).explanation, text
+  end
+
+  test "en curso no se puede compartir" do
+    game = start_game
+    get game_path(game)
+
+    assert_select "a.game-share__link", count: 0
+  end
+
   # --- Menú ---
 
   test "«Jugar» queda marcado en /jugar y en la partida" do
