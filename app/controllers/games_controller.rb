@@ -24,11 +24,14 @@ class GamesController < ApplicationController
     else
       @difficulties = Difficulty.ordered
       @available = Game.available_cryptics(current_player).group(:difficulty_id).count
+      @daily_cryptic = DailyCryptic.today
+      @daily_played = @daily_cryptic && current_player.games.exists?(cryptic: @daily_cryptic)
     end
   end
 
   def create
     return redirect_to(unfinished_game) if unfinished_game
+    return create_daily if params[:daily]
 
     difficulty = Difficulty.find_by(key: params[:difficulty])
     return redirect_to(play_path, alert: "Elegí una dificultad.") unless difficulty
@@ -87,6 +90,15 @@ class GamesController < ApplicationController
   end
 
   private
+    # Botón «Jugar el críptico del día» (#28).
+    def create_daily
+      if (game = Game.assign_daily(current_player))
+        redirect_to game
+      else
+        redirect_to play_path, alert: "Ya jugaste el críptico del día. Volvé mañana por otro."
+      end
+    end
+
     # Solo sus propias partidas: la de otro jugador da 404.
     def set_game
       @game = current_player.games.includes(cryptic: %i[ difficulty cryptic_type ]).find(params[:id])

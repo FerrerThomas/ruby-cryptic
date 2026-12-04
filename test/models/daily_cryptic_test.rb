@@ -101,11 +101,12 @@ class DailyCrypticTest < ActiveSupport::TestCase
     assert game.daily?
   end
 
-  test "una partida sin empezar o con otro críptico no es del día" do
+  test "daily? de una partida: el día en que la empezó, o hoy si todavía no empezó" do
     today = DailyCryptic.today
     other = ([ @mate, @camisa ] - [ today ]).first
 
-    assert_not Game.new(cryptic: today, status: :pending).daily?
+    assert Game.new(cryptic: today, status: :pending).daily?, "sin empezar: si lo empieza hoy, vale el doble"
     assert_not Game.new(cryptic: other, status: :in_progress, started_at: Time.current).daily?
+    assert_not Game.new(cryptic: today, status: :in_progress, started_at: 2.days.ago).daily?, "lo empezó otro día"
   end
 end
