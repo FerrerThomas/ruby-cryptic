@@ -56,5 +56,18 @@
       <% end %>
       <%= link_to "Ver mi racha", streak_path, class: "site-link" %>
     </div>
+
+    <%# Compartir (#29): el texto lleva el enunciado y cómo le fue, nunca la respuesta.
+        Abre WhatsApp (app o web) con el mensaje ya escrito; el jugador elige a quién. %>
+    <% share_text = game_share_text(game, url: play_url) %>
+    <div class="game-share">
+      <%= link_to whatsapp_share_url(share_text), class: "game-share__link",
+            target: "_blank", rel: "noopener noreferrer" do %>
+        <i class="bi bi-whatsapp" aria-hidden="true"></i>
+        <span>Compartir por WhatsApp</span>
+        <span class="visually-hidden">(se abre en otra pestaña)</span>
+      <% end %>
+      <span class="game-share__note">Sin la respuesta: que lo resuelvan.</span>
+    </div>
   </aside>
 </div>

@@ -631,3 +631,43 @@ turbo-frame[id^="clue_game_"] {
     }
   }
 }
+
+// --- Compartir por WhatsApp (#29) ---
+// Debajo de las acciones, separado por un filete: es un extra, no la próxima jugada.
+.game-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--site-hairline);
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    color: var(--site-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--site-line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .3em;
+    transition: text-decoration-color .15s ease;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--site-accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+  }
+
+  &__note {
+    color: var(--site-muted);
+    font-size: .875rem;
+  }
+}
