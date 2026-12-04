@@ -3,6 +3,7 @@
       En curso:   [[nil, nil, nil, nil]]  sale de la enumeración, nunca de la respuesta
       Terminada:  [["M", "A", "T", "E"]]
     Son decorativas (aria-hidden): quien las acompaña pone el texto para el lector.
+    typing: true las marca para answer_tiles_controller.js (la respuesta se escribe en ellas).
     --tiles es la cantidad de casillas (medio lugar por cada hueco entre palabras): con
     eso el CSS achica las casillas para que una respuesta larga entre en un renglón. %>
 <% total = words.sum(&:size) + (words.size - 1) * 0.5 %>
@@ -11,7 +12,8 @@
   <% words.each_with_index do |letters, word_index| %>
     <% if word_index.positive? %><li class="game-tiles__gap"></li><% end %>
     <% letters.each do |letter| %>
-      <li class="<%= class_names("game-tiles__tile", "is-filled": letter) %>" style="--i: <%= index %>"><%= letter %></li>
+      <li class="<%= class_names("game-tiles__tile", "is-filled": letter) %>" style="--i: <%= index %>"
+          <%= tag.attributes(data: { answer_tiles_target: "tile" }) if local_assigns[:typing] %>><%= letter %></li>
       <% index += 1 %>
     <% end %>
   <% end %>

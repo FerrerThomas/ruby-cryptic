@@ -504,6 +504,67 @@ $site-header-height: 4.25rem;
   }
 }
 
+// Escribir el nombre directo en las casillas (player_name_controller.js). Con
+// JavaScript, el campo queda encima de las casillas, invisible pero con el foco y el
+// teclado: tocar las casillas es tocar el campo. Sin JavaScript nada de esto se
+// aplica y el campo se ve debajo, como siempre. Igual que la respuesta en la partida.
+.player-form__board {
+  position: relative;
+}
+
+.player-form.is-typing {
+  .player-nameplate {
+    margin-bottom: .5rem;
+    cursor: text;
+  }
+
+  .player-form__input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font-size: 16px; // en iPhone, menos de 16px hace zoom al enfocar
+    cursor: text;
+  }
+
+  // Con error, el borde de las casillas vacías se pone del color del error (el campo,
+  // que es el que se marcaba, ahora no se ve).
+  .player-form__board:has(.is-invalid) .player-tiles__tile:not(.is-filled)::before {
+    background: var(--bs-form-invalid-border-color);
+  }
+}
+
+// La casilla donde va la próxima letra: borde rubí y una rayita que titila abajo,
+// como el cursor de una máquina de escribir (igual que en la partida).
+.player-tiles__tile.is-current {
+  &::before {
+    background: var(--site-accent-strong);
+  }
+
+  &::after {
+    background:
+      linear-gradient(var(--site-accent-strong), var(--site-accent-strong)) center bottom 18% / 40% 2px no-repeat,
+      var(--site-surface);
+    animation: name-caret 1.1s steps(1) infinite;
+  }
+}
+
+@keyframes name-caret {
+  50% {
+    background: var(--site-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-tiles__tile.is-current::after {
+    animation: none;
+  }
+}
+
 // En un celular angosto "GUARDAR EL NOMBRE" no entra en un renglón: el botón
 // ocupa todo el ancho (más fácil con el pulgar) y se aprieta un poco el espaciado.
 @media (max-width: 419.98px) {

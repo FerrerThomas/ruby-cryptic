@@ -3,25 +3,32 @@
     minlength/maxlength solo avisan antes en el navegador. %>
 <% error_id = "player_name_error" if player.errors[:name].any? %>
 <%= form_with model: player, url: player_path, class: "player-form", data: { controller: "player-name" } do |form| %>
-  <%# El nombre como la respuesta de un críptico: una casilla tallada por letra y su
-      enumeración. Las casillas vacías son las letras que faltan para el mínimo.
-      El servidor las dibuja con el nombre actual (anda sin JavaScript) y
-      player_name_controller.js las actualiza mientras se escribe. Son decorativas
-      (aria-hidden): el nombre, en texto, es el del campo. %>
-  <div class="player-nameplate" aria-hidden="true">
-    <%= player_name_tiles(player.name) %>
-    <span class="enumeration" data-player-name-target="enumeration"><%= player_name_enumeration(player.name) %></span>
-  </div>
-
   <div class="mb-4">
     <%= form.label :name, class: "form-label" %>
-    <%= form.text_field :name, required: true, autofocus: player.new_record? || error_id.present?, autocomplete: "nickname",
-          minlength: Player::NAME_LENGTH.min, maxlength: Player::NAME_LENGTH.max,
-          class: class_names("form-control form-control-lg", "is-invalid": error_id),
-          aria: { describedby: [ error_id, "player_name_help" ].compact.join(" "), invalid: error_id.present? },
-          data: { player_name_target: "input", action: "player-name#render" } %>
+    <%# El nombre como la respuesta de un críptico: una casilla tallada por letra y su
+        enumeración. Las casillas vacías son las letras que faltan para el mínimo.
+        El servidor las dibuja con el nombre actual (anda sin JavaScript) y
+        player_name_controller.js las actualiza mientras se escribe. Son decorativas
+        (aria-hidden): el nombre, en texto, es el del campo.
+        Con JavaScript el nombre se escribe directo en las casillas: el campo queda
+        encima de ellas, invisible pero con el teclado (.player-form.is-typing). %>
+    <div class="player-form__board">
+      <div class="player-nameplate" aria-hidden="true">
+        <%= player_name_tiles(player.name) %>
+        <span class="enumeration" data-player-name-target="enumeration"><%= player_name_enumeration(player.name) %></span>
+      </div>
+      <%= form.text_field :name, required: true, autofocus: player.new_record? || error_id.present?, autocomplete: "nickname",
+            autocorrect: "off", spellcheck: false,
+            minlength: Player::NAME_LENGTH.min, maxlength: Player::NAME_LENGTH.max,
+            class: class_names("form-control form-control-lg player-form__input", "is-invalid": error_id),
+            aria: { describedby: [ error_id, "player_name_help" ].compact.join(" "), invalid: error_id.present? },
+            data: { player_name_target: "input",
+                    action: "player-name#render focus->player-name#render blur->player-name#render keyup->player-name#keepCaretAtEnd click->player-name#keepCaretAtEnd" } %>
+    </div>
     <% if error_id %>
-      <div id="<%= error_id %>" class="invalid-feedback player-form__error">
+      <%# d-flex: el campo ahora está dentro de .player-form__board, así que el error ya no
+          es su hermano y Bootstrap no lo mostraría solo (.is-invalid ~ .invalid-feedback). %>
+      <div id="<%= error_id %>" class="invalid-feedback d-flex player-form__error">
         <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
         <span><%= player.errors[:name].to_sentence %></span>
       </div>
