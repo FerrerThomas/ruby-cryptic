@@ -8,17 +8,28 @@
   <%= render layout: "games/card", locals: { eyebrow: eyebrow } do %>
     <%= render "games/clue", game: game, cryptic: cryptic %>
 
-    <% if words.any? %>
-      <%= render "games/tiles", words: words %>
-    <% end %>
-
-    <%= form_with url: answer_game_path(game), method: :post, class: "game-answer" do |form| %>
-      <%= form.label :answer, "Tu respuesta", class: "form-label" %>
-      <div class="game-answer__row">
+    <%# La respuesta se escribe en las casillas (answer_tiles_controller.js): el input real
+        queda encima de las casillas, invisible, y recibe el teclado (también el del
+        celular y el del lector de pantalla); el controlador dibuja cada letra en su casilla.
+        Sin JavaScript, las casillas quedan vacías y el input se ve como un campo común. %>
+    <%= form_with url: answer_game_path(game), method: :post, class: "game-answer",
+          data: { controller: "answer-tiles" } do |form| %>
+      <%= form.label :answer, "Tu respuesta", class: "form-label game-answer__label" %>
+      <div class="game-answer__board">
+        <% if words.any? %>
+          <%= render "games/tiles", words: words, typing: true %>
+        <% end %>
         <%= form.text_field :answer, class: "form-control form-control-lg game-answer__input",
               placeholder: "Escribí la palabra", aria: { describedby: "game-attempts" },
-              autocomplete: "off", autocapitalize: "characters", spellcheck: false,
-              maxlength: GamesController::MAX_ANSWER_LENGTH, required: true, autofocus: true %>
+              autocomplete: "off", autocapitalize: "characters", autocorrect: "off", spellcheck: false,
+              maxlength: GamesController::MAX_ANSWER_LENGTH, required: true, autofocus: true,
+              data: { answer_tiles_target: "input",
+                      action: "input->answer-tiles#update compositionend->answer-tiles#update focus->answer-tiles#update blur->answer-tiles#update keyup->answer-tiles#keepCaretAtEnd click->answer-tiles#keepCaretAtEnd" } %>
+      </div>
+      <div class="game-answer__row">
+        <p class="game-answer__hint" data-answer-tiles-target="hint" hidden>
+          Tocá las casillas y escribí. Enter para responder.
+        </p>
         <%= form.button type: "submit", class: "btn btn-gem px-4 game-answer__submit d-inline-flex align-items-center justify-content-center gap-2" do %>
           <i class="bi bi-check2" aria-hidden="true"></i> <span>Responder</span>
         <% end %>
@@ -61,10 +72,12 @@
     </dl>
 
     <%# Rendirse (#15): queda a la vista pero en segundo plano, como texto y no como botón
-        lleno, y pide confirmación porque no se puede deshacer. %>
+        lleno, y pide confirmación porque no se puede deshacer (el diálogo es
+        confirm_dialog.js, con título y botón propios). %>
     <div class="game-surrender">
       <%= button_to surrender_game_path(game), method: :patch, class: "game-surrender__button",
-            form: { data: { turbo_confirm: "¿Te rendís? Vas a ver la respuesta y la explicación, y este críptico suma 0 puntos." } } do %>
+            form: { data: { turbo_confirm: "Vas a ver la respuesta y la explicación, y este críptico suma 0 puntos.",
+                            confirm_title: "¿Te rendís?", confirm_button: "Rendirme" } } do %>
         <i class="bi bi-flag" aria-hidden="true"></i>
         <span>Rendirse</span>
       <% end %>

@@ -671,3 +671,85 @@ turbo-frame[id^="clue_game_"] {
     font-size: .875rem;
   }
 }
+
+// --- Escribir en las casillas (answer_tiles_controller.js) ---
+// Con JavaScript, el input real queda encima de las casillas, invisible pero con foco
+// y teclado: tocar cualquier casilla es tocar el input. Sin JavaScript no se aplica
+// nada de esto y el input se ve como un campo común debajo de las casillas.
+.game-answer__board {
+  position: relative;
+}
+
+.game-answer.is-typing {
+  .game-answer__label {
+    margin-bottom: .75rem;
+  }
+
+  .game-tiles {
+    margin-bottom: 1.25rem;
+    cursor: text;
+  }
+
+  .game-answer__input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font-size: 16px; // en iPhone, menos de 16px hace zoom al enfocar
+    cursor: text;
+  }
+
+  .game-answer__row {
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.game-answer__hint {
+  margin: 0;
+  color: var(--site-muted);
+  font-size: .875rem;
+}
+
+.game-tiles__tile {
+  // Escrita por el jugador: tinta sobre la casilla, el borde en rubí. No es el rubí
+  // lleno de «resuelta»: todavía no se sabe si está bien.
+  &.is-typed {
+    color: var(--site-ink);
+
+    &::before {
+      background: var(--site-accent-strong);
+    }
+  }
+
+  // Donde va la próxima letra: borde rubí y una rayita abajo que titila, como el
+  // cursor de una máquina de escribir.
+  &.is-current {
+    &::before {
+      background: var(--site-accent-strong);
+    }
+
+    &::after {
+      background:
+        linear-gradient(var(--site-accent-strong), var(--site-accent-strong)) center bottom 18% / 40% 2px no-repeat,
+        var(--site-surface);
+      animation: tile-caret 1.1s steps(1) infinite;
+    }
+  }
+}
+
+@keyframes tile-caret {
+  50% {
+    background: var(--site-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-tiles__tile.is-current::after {
+    animation: none;
+  }
+}

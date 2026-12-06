@@ -254,6 +254,17 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Primero apretá Jugar.", flash[:alert]
   end
 
+  test "la respuesta se escribe en las casillas: una por letra de la enumeración" do
+    game = start_game # MATE: (4)
+    get game_path(game)
+
+    assert_select "form.game-answer[data-controller=answer-tiles]" do
+      assert_select "[data-answer-tiles-target=tile]", count: 4
+      assert_select "[data-answer-tiles-target=tile]", text: /\S/, count: 0 # vacías: nada de la respuesta
+      assert_select "input[name=answer][data-answer-tiles-target=input]"
+    end
+  end
+
   # --- Rendirse (#15) ---
 
   test "en curso está el botón Rendirse, con confirmación" do
@@ -263,7 +274,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     get game_path(game)
 
-    assert_select "form[action=?][data-turbo-confirm]", surrender_game_path(game) do
+    assert_select "form[action=?][data-turbo-confirm][data-confirm-title][data-confirm-button=Rendirme]", surrender_game_path(game) do
       assert_select "button", text: /Rendirse/
     end
   end
